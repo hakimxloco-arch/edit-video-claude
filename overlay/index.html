@@ -1,0 +1,61 @@
+<!doctype html><meta charset=utf8><style>
+@font-face{font-family:Anton;src:url(../fonts/anton-latin-400-normal.woff2)}@font-face{font-family:Inter;src:url(../fonts/inter-latin-800-normal.woff2)}
+*{box-sizing:border-box;margin:0}html,body{background:transparent;width:1080px;height:1920px;overflow:hidden}
+:root{--b:#1C46DC;--d:#0B1D66}.a{position:absolute}.k{font-family:Anton;text-transform:uppercase;line-height:1.08;white-space:nowrap}
+.chip{padding:10px 32px 14px;border-radius:18px;display:inline-block}.blue{background:var(--b);color:#fff}.white{background:#fff;color:var(--b)}
+.sh{box-shadow:0 12px 34px rgba(5,18,70,.30)}.row{position:absolute;left:0;width:1080px;display:flex;justify-content:center;align-items:center;gap:22px}
+#cap{top:1478px;height:150px;flex-wrap:wrap;gap:0 15px;padding:0 110px;align-content:flex-start;font:800 52px/1.36 Inter;color:#fff;text-shadow:0 0 14px rgba(4,12,50,.85),0 3px 6px rgba(4,12,50,.8)}
+#cap b{background:var(--b);border-radius:12px;padding:0 14px;text-shadow:none}
+</style><body><div id=r></div><script>
+const R=document.getElementById('r'),cl=(x)=>Math.min(1,Math.max(0,x)),ss=x=>{x=cl(x);return x*x*(3-2*x)},bk=x=>{x=cl(x);const c=1.9;return 1+(c+1)*(x-1)**3+c*(x-1)**2}
+// kapsyen: [mula, teks]  *kata* = sorotan
+const C=[[.42,'Kalau kau nak mula *workout,*'],[2.0,'sebenarnya mana lebih *berbaloi?*'],[3.86,'Buat *home gym,*'],[4.5,'atau bayar *gym membership*'],[5.72,'setiap bulan?',7.75],
+[8.0,'Gym membership memang ada *kelebihan.*'],[10.05,'Equipment lebih *lengkap,*'],[11.25,'banyak pilihan *mesin,*'],[12.4,'dan *suasana* gym'],[13.38,'boleh bagi *motivasi* untuk training.',15.6],
+[15.85,'Tapi *home gym* pula,'],[16.9,'kau tak perlu *keluar rumah,*'],[18.25,'tak perlu *tunggu* equipment kosong,'],[19.82,'dan boleh workout *bila-bila masa.*',21.85],
+[22.0,'*Modal awal* mungkin tinggi,'],[23.64,'tapi equipment boleh digunakan'],[24.88,'untuk *jangka masa panjang.*',26.4],
+[26.6,'Kalau kau jenis suka *suasana gym,*'],[28.2,'perlukan banyak *equipment,*'],[29.4,'dan konsisten keluar *training,*'],[31.35,'*membership* mungkin lebih sesuai.',33.05],
+[33.25,'Tapi kalau kau nak *jimat masa,*'],[34.82,'*fleksibiliti,*'],[35.8,'dan workout ikut *kemampuan sendiri,*'],[37.7,'*home gym* memang menarik.',39.1],
+[39.35,'Personally, aku rasa'],[40.38,'yang paling *penting*'],[41.24,'bukan kau workout *dekat mana.*'],[43.18,'Tapi sama ada kau boleh'],[44.64,'*konsisten,* atau tidak.',46.4],
+[46.7,'Equipment *mahal*'],[47.46,'tak menjamin badan jadi.',48.95],[49.18,'*Konsistensi*'],[49.82,'yang menentukan *hasil.*',51.2],
+[51.5,'Kalau nak mula *dari rumah,*'],[53.05,'*dumbbell set* pun dah cukup bagus,'],[54.46,'untuk bina *basic workout routine.*',57.1]];
+const el=(css,html,cls='')=>`<div class="a ${cls}" style="${css}">${html}</div>`;
+// pop masuk/keluar
+function P(t,a,b,f,d=.34){if(t<a||t>b)return'';const i=bk((t-a)/d),o=1-ss((t-b+.16)/.16);return f(i,o,cl((t-a)/d))}
+const big=(t,a,b,y,cls,txt,sz=130)=>P(t,a,b,(i,o)=>`<div class=row style="top:${y}px;opacity:${Math.min(1,i*2)*o};transform:translateY(${(1-i)*70}px) scale(${.8+.2*i})"><span class="k chip sh ${cls}" style="font-size:${sz}px">${txt}</span></div>`);
+const mask=(t,a,b,y,txt,sz,cls)=>P(t,a,b,(i,o,q)=>`<div class=row style="top:${y}px;opacity:${o}"><span class="k chip sh ${cls}" style="font-size:${sz}px;opacity:${q>.03?1:0};clip-path:inset(-60px ${100-ss(q)*104}% -60px ${-60*q}px)">${txt}</span></div>`,.38);
+const tick=(c1,c2,s=58)=>`<svg width=${s} height=${s} viewBox="0 0 24 24" style="flex:none"><circle cx=12 cy=12 r=12 fill="${c1}"/><path d="M6.6 12.4l3.7 3.7 7.2-7.7" fill=none stroke="${c2}" stroke-width=2.8 stroke-linecap=round stroke-linejoin=round /></svg>`;
+const label=(t,a,b,txt,cls)=>P(t,a,b,(i,o)=>`<div class=row style="top:${168-(1-i)*150}px;opacity:${o}"><span class="k chip sh ${cls}" style="font-size:74px;letter-spacing:1px">${txt}</span></div>`,.42);
+const point=(t,a,b,y,txt)=>P(t,a,b,(i,o)=>`<div class=row style="top:${y}px;opacity:${Math.min(1,i*2)*o};transform:translateX(${(1-i)*-160}px)"><span class="chip sh white" style="display:flex;gap:20px;align-items:center;padding:14px 34px 16px 22px">${tick('#1C46DC','#fff',70)}<span class=k style="font-size:92px">${txt}</span></span></div>`);
+const CUTS=[7.86,15.69,26.4,39.13,48.98];   // transisi seksyen
+function wipe(t){for(const c of CUTS){const u=(t-c)/.27;if(Math.abs(u)<1){const x=(c0,w,col)=>{const p=u*1.55+c0;return `<div class=a style="left:-500px;top:-100px;width:2080px;height:2120px;transform:translateX(${p*2100}px) skewX(-12deg);background:${col}"></div>`};return x(-.10,0,'#fff')+x(0,0,'#1C46DC')}}return''}
+function seek(t){let h='';
+ // hook
+ h+=big(t,.45,3.68,1060,'white','Mana lebih',140);h+=mask(t,2.5,3.68,1246,'Berbaloi?',172,'blue');
+ // soalan
+ h+=P(t,4.0,7.6,(i,o)=>`<div class=a style="left:${54-(1-i)*600}px;top:1130px;opacity:${o}"><span class="k chip sh white" style="font-size:104px">Home gym</span></div>`);
+ h+=P(t,5.15,7.6,(i,o)=>`<div class=a style="right:${54-(1-i)*700}px;top:1292px;opacity:${o}"><span class="k chip sh blue" style="font-size:104px">Gym membership</span></div>`);
+ h+=P(t,4.6,7.6,(i,o)=>`<div class=a style="right:200px;top:1108px;width:150px;height:150px;border-radius:50%;background:var(--d);border:8px solid #fff;color:#fff;display:grid;place-items:center;opacity:${o};transform:scale(${i}) rotate(${(1-i)*-90}deg)"><span class=k style="font-size:70px;margin-top:-6px">VS</span></div>`);
+ // gym / rumah
+ h+=label(t,8.15,15.55,'Gym membership','white');h+=point(t,10.1,11.22,1230,'Equipment lengkap');h+=point(t,11.35,12.25,1230,'Banyak pilihan mesin');h+=big(t,13.7,15.55,1220,'blue','Motivasi!',150);
+ h+=label(t,16.0,21.8,'Home gym','blue');h+=point(t,17.1,18.1,1230,'Tak perlu keluar');h+=point(t,18.3,19.9,1230,'Tak perlu tunggu');h+=point(t,20.65,21.8,1230,'Bila-bila masa');
+ // graf kos (ilustrasi)
+ h+=P(t,22.15,26.25,(i,o)=>{const q=ss((t-22.5)/2.6),X=v=>30+v*610,n=[...Array(13).keys()].map(k=>k/12).filter(v=>v<=q+.001);if(q<1)n.push(q);
+  const m=v=>232-v*196,hh=v=>232-Math.min(1,v/.02)*118;const pl=(f)=>n.map(v=>`${X(v)},${f(v)}`).join(' ');const e=n[n.length-1];
+  return `<div class="row" style="top:${1096+(1-i)*120}px;opacity:${o*Math.min(1,i*2)}"><div class=sh style="width:900px;background:#fff;border-radius:34px;padding:24px 34px 18px"><div style="display:flex;justify-content:space-between;align-items:center"><span class=k style="font-size:54px;color:var(--d)">Jumlah kos</span><span style="font:800 25px Inter;color:#6b7bb0">Ilustrasi sahaja</span></div>
+  <svg width=832 height=262 viewBox="0 0 832 262"><line x1=30 y1=236 x2=640 y2=236 stroke="#ccd6f3" stroke-width=4 /><polyline points="${pl(m)}" fill=none stroke="#9db0e6" stroke-width=11 stroke-linecap=round stroke-linejoin=round /><polyline points="30,232 ${pl(v=>114)}" fill=none stroke="#1C46DC" stroke-width=13 stroke-linecap=round stroke-linejoin=round /><circle cx=${X(e)} cy=${m(e)} r=13 fill="#9db0e6"/><circle cx=${X(e)} cy=114 r=14 fill="#1C46DC"/>
+  <text x=664 y=${36} font-family=Inter font-weight=800 font-size=25 fill="#7288cc" opacity=${ss((q-.85)/.15)}><tspan x=664>Membership</tspan></text><text x=664 y=123 font-family=Inter font-weight=800 font-size=25 fill="#1C46DC" opacity=${ss((q-.85)/.15)}>Home gym</text><text x=30 y=260 font-family=Inter font-weight=800 font-size=22 fill="#6b7bb0">Bulan 1</text><text x=640 y=260 text-anchor=end font-family=Inter font-weight=800 font-size=22 fill="#6b7bb0">Bulan 12</text></svg></div></div>`},.4);
+ // split
+ if(t>26.4&&t<39.13){const s=ss((t-33.0)/.35);h+=el(`left:540px;top:0;width:540px;height:1920px;background:rgba(8,20,80,${.42*(1-s)})`,'');h+=el(`left:0;top:0;width:540px;height:1920px;background:rgba(8,20,80,${.42*s})`,'');h+=el('left:534px;top:0;width:12px;height:1920px;background:#fff','');
+  const i=bk((t-26.65)/.4);h+=el(`left:465px;top:430px;width:150px;height:150px;border-radius:50%;background:var(--b);border:9px solid #fff;color:#fff;display:grid;place-items:center;transform:scale(${i})`,'<span class=k style="font-size:70px;margin-top:-6px">VS</span>');
+  const hd=(x,txt,c,a)=>{const i=bk((t-a)/.4);return el(`left:${x}px;top:${190-(1-i)*250}px;width:540px;text-align:center`,`<span class="k chip sh ${c}" style="font-size:66px;padding:8px 24px 12px">${txt}</span>`)};h+=hd(0,'Gym membership','blue',26.6)+hd(540,'Home gym','white',26.75);
+  const it=(x,y,a,txt,l)=>P(t,a,39.2,(i)=>el(`left:${x}px;top:${y}px;width:480px;opacity:${Math.min(1,i*2)};transform:translateY(${(1-i)*50}px)`,`<div class="sh ${l?'blue':'white'}" style="display:flex;gap:16px;align-items:center;border-radius:18px;padding:13px 18px;font:800 35px/1.15 Inter">${l?tick('#fff','#1C46DC',46):tick('#1C46DC','#fff',46)}${txt}</div>`));
+  h+=it(30,1166,27.55,'Suasana gym',1)+it(30,1262,28.6,'Banyak equipment',1)+it(30,1358,29.95,'Rajin keluar training',1)+it(570,1166,34.1,'Jimat masa',0)+it(570,1262,34.85,'Fleksibel',0)+it(570,1358,36.25,'Ikut kemampuan',0)}
+ // penutup
+ h+=big(t,41.25,43.05,1236,'white','Bukan dekat mana',116);h+=mask(t,44.62,46.45,1210,'Konsisten?',168,'blue');
+ h+=big(t,46.75,48.8,1068,'white','Equipment mahal',112);h+=mask(t,47.5,48.8,1244,'Tak jamin hasil',134,'blue');
+ h+=P(t,49.2,51.15,(i,o)=>{const x=(t-49.6)*260;return `<div class=row style="top:1200px;opacity:${o};transform:scale(${.55+.45*i})"><span class="k chip sh blue" style="font-size:186px;padding:8px 40px 20px;background-image:linear-gradient(105deg,transparent ${x-14}%,rgba(255,255,255,.55) ${x}%,transparent ${x+14}%)">Konsistensi</span></div>`});
+ h+=label(t,53.05,58.8,'Dumbbell set','blue').replace('font-size:74px','font-size:118px');h+=P(t,53.6,58.8,(i,o)=>`<div class=row style="top:352px;opacity:${Math.min(1,i)*o}"><span class="chip sh white" style="font:800 42px Inter;padding:14px 30px">Cukup untuk mula dari rumah</span></div>`);
+ // kapsyen
+ for(let j=0;j<C.length;j++){const e=C[j][2]||C[j+1][0];if(t>=C[j][0]&&t<e){const i=bk((t-C[j][0])/.2);h+=`<div id=cap class=row style="transform:translateY(${(1-i)*18}px);opacity:${cl(i)}">`+C[j][1].split(/(\*[^*]+\*)/).filter(x=>x.trim()).map(x=>x[0]=='*'?`<b>${x.slice(1,-1)}</b>`:x.trim().split(' ').map(w=>`<span>${w}</span>`).join('')).join('')+'</div>'}}
+ h+=wipe(t);R.innerHTML=h}
+</script>
