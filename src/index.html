@@ -1,0 +1,82 @@
+<!doctype html><meta charset=utf-8><style>
+@font-face{font-family:Anton;src:url(../fonts/anton-latin-400-normal.woff2)}
+@font-face{font-family:Inter;font-weight:600;src:url(../fonts/inter-latin-600-normal.woff2)}
+@font-face{font-family:Inter;font-weight:800;src:url(../fonts/inter-latin-800-normal.woff2)}
+:root{--b:#1f4be0;--d:#0c1a45}
+*{box-sizing:border-box;margin:0}body{width:1080px;height:1920px;overflow:hidden;background:#dfe5f1;font-family:Inter;position:relative}
+.abs{position:absolute}.an{font-family:Anton;font-weight:400;text-transform:uppercase;line-height:1.12}
+#cam,#cam img{position:absolute;inset:0;width:1080px;height:1920px}#cam img{object-fit:cover}
+#ph{position:absolute;left:0;top:0}
+#shade{inset:auto 0 0 0;height:1080px;background:linear-gradient(transparent,rgba(12,26,69,.55) 35%,rgba(12,26,69,.68))}
+#cap{left:90px;width:900px;top:1440px;text-align:center;font-weight:800;font-size:46px;line-height:1.25;color:#fff;text-shadow:0 3px 14px rgba(8,16,48,.65)}
+#cap b{background:var(--b);padding:2px 14px 4px;border-radius:10px;text-shadow:none;white-space:nowrap}
+.panel{left:0;top:0;width:1080px;height:760px;overflow:hidden;background:var(--d)}
+.panel img{position:absolute;width:100%;height:100%;object-fit:cover}
+.key{position:absolute;left:60px;bottom:56px;color:#fff;font-size:104px;padding-left:28px;text-shadow:0 4px 24px rgba(8,16,48,.6)}
+.key i{position:absolute;left:0;top:12px;bottom:8px;width:10px;background:var(--b);transform-origin:bottom}
+.grad{position:absolute;inset:30% 0 0 0;background:linear-gradient(transparent,rgba(8,18,56,.8))}
+.pill{font-size:72px;padding:10px 34px 14px;border-radius:18px;white-space:nowrap}
+.blue{background:var(--b);color:#fff}.white{background:#fff;color:var(--b)}
+.col{position:absolute;top:0;width:540px;height:860px;overflow:hidden}
+.col .im{position:absolute;inset:0 0 auto 0;height:320px;overflow:hidden}.col img{width:100%;height:100%;object-fit:cover}
+.col h2{position:absolute;top:346px;left:44px;font-size:62px}
+.it{position:absolute;left:44px;display:flex;align-items:center;gap:18px;font-weight:800;font-size:33px;line-height:1.15;width:470px}
+.it svg{flex:none}
+</style><body>
+<div id=cam><svg id=ph width=1080 height=1920 viewBox="0 0 1080 1920"><defs><linearGradient id=bg x2=0 y2=1><stop stop-color="#eef2fa"/><stop offset=1 stop-color="#bcc8e2"/></linearGradient></defs><rect width=1080 height=1920 fill="url(#bg)"/>
+<path d="M130 1920C130 1310 260 1130 440 1080L440 930H640L640 1080C820 1130 950 1310 950 1920Z" fill="#8797bd"/><ellipse cx=540 cy=760 rx=175 ry=225 fill="#a3b1d1"/>
+<path d="M355 700C340 470 440 420 540 420S740 470 725 700Q540 640 355 700Z" fill="#171a22"/><path d="M345 690Q540 610 735 690L745 725Q540 660 335 725Z" fill="#23262f"/>
+<text x=540 y=1700 text-anchor=middle font-family=Inter font-weight=800 font-size=34 fill="#fff">VIDEO KAU DI SINI</text></svg><img id=camimg style="display:none"></div>
+<div id=shade class=abs></div><div id=ov></div><div id=cap class=abs></div>
+<script src=timeline.js></script><script>
+const P=new URLSearchParams(location.search),FOOT=+P.get('footage')||0;
+if(FOOT){ph.style.display='none';camimg.style.display='block'}
+const cl=x=>Math.max(0,Math.min(1,x)),out=x=>1-Math.pow(1-cl(x),4),io=x=>{x=cl(x);return x<.5?4*x*x*x:1-Math.pow(-2*x+2,3)/2};
+const p=(t,a,d=.45)=>out((t-a)/d);            // masuk
+const vis=(t,a,b,o=.25)=>p(t,a)*(1-io((t-b+o)/o)); // masuk + keluar
+const f=n=>String(n).padStart(4,'0'),C=CUE;
+const br=(n,t,a)=>`../broll/${n}/${f(Math.max(1,Math.min(120,Math.floor((t-a)*30)+1)))}.jpg`;
+const tick=(c)=>`<svg width=46 height=46 viewBox="0 0 46 46"><circle cx=23 cy=23 r=23 fill="${c?'#1f4be0':'#fff'}"/><path d="M13 24l7 7 13-15" fill=none stroke="${c?'#fff':'#1f4be0'}" stroke-width=5 stroke-linecap=round stroke-linejoin=round /></svg>`;
+// teks naik dari balik mask
+const rise=(txt,k,st='')=>`<div style="overflow:hidden;${st}"><div style="transform:translateY(${(1-k)*110}%)">${txt}</div></div>`;
+const pill=(txt,c,x,y,k,s=72)=>`<div class="abs an pill ${c}" style="left:${x}px;top:${y}px;font-size:${s}px;clip-path:inset(0 ${(1-k)*100}% 0 0 round 18px)">${txt}</div>`;
+const DB=`<svg viewBox="0 0 420 190" width=400><g><rect x=120 y=79 width=180 height=32 rx=10 fill="#b9c2d6"/><path d="M130 79h160v9H130z" fill="#dfe5f1"/>${[0,1].map(i=>`<g transform="${i?'translate(420) scale(-1 1)':''}"><rect x=8 y=60 width=26 height=70 rx=8 fill="#0c1a45"/><rect x=32 y=22 width=48 height=146 rx=14 fill="#1f4be0"/><rect x=78 y=8 width=48 height=174 rx=14 fill="#12265f"/><rect x=86 y=18 width=8 height=154 rx=4 fill="#3560ff"/></g>`).join('')}</g></svg>`;
+const SHOTS=[['treadmill',C.g1,C.g2,'Equipment<br>lengkap'],['machine',C.g2,C.g3,'Banyak<br>pilihan mesin'],['vibe',C.g3,17.4,'Suasana +<br>motivasi'],
+ ['homeroom',C.m1,C.m2,'Tak perlu<br>keluar rumah'],['homejump',C.m2,C.m3,'Tak perlu<br>tunggu'],['homedb',C.m3,C.m4,'Bila-bila<br>masa']];
+const G=[[C.g1,17.4],[C.m1,C.m4],[C.c1,43]];   // masa panel atas terbuka
+function draw(t){let h='',open=0,ph_=0;
+ G.forEach(([a,b],i)=>{const k=io((t-a)/.45)*(1-io((t-b+.4)/.4));if(k>open){open=k;ph_=i===2?860:760}});
+ // kamera: zoom perlahan setiap seksyen, turun bila panel terbuka
+ const s=SECTIONS.find(s=>t<s.end)||SECTIONS[5],z=1.02+.07*((t-s.start)/(s.end-s.start));
+ cam.style.transformOrigin='540px 700px';cam.style.transform=`translateY(${open*(ph_===860?465:385)}px) scale(${z*(1-.08*open)+ .06*open})`;
+ shade.style.transform=`translateY(${open*400}px)`;
+ // HOOK
+ if(t<5.3){const o=1-io((t-4.85)/.3);h+=`<div class="abs an" style="left:70px;top:985px;font-size:150px;color:#fff;opacity:${o};text-shadow:0 6px 30px rgba(8,16,48,.45)">${rise('Mana lebih',1)}${rise('<span style="background:var(--b);padding:0 24px 6px;border-radius:18px;display:inline-block">berbaloi?</span>',p(t,-.25,.45),'margin-top:12px')}</div>`;
+  h+=`<div style="opacity:${o}">${pill('Home gym','white',50,170,p(t,C.h3),64)}${t>C.h4-.15?`<div class="abs an" style="left:376px;top:180px;font-size:58px;color:var(--b);opacity:${p(t,C.h4-.15)}">vs</div>`:''}${pill('Gym membership','blue',462,170,p(t,C.h4),64)}</div>`}
+ // tajuk seksyen
+ for(const [a,b,x,c] of [[5.15,C.g1+.1,'Gym membership','blue'],[18.05,C.m1+.1,'Home gym','white']]) if(t>a&&t<b+.1)h+=`<div style="opacity:${1-io((t-b+.2)/.25)}">${pill(x,c,70,1190,p(t,a),130)}</div>`;
+ // panel B-roll
+ if(t>=C.g1&&t<17.4||t>=C.m1&&t<C.m4){const i=t<18?0:1,[a,b]=G[i],k=io((t-a)/.45)*(1-io((t-b+.4)/.4));h+=`<div class="abs panel" style="transform:translateY(${-(1-k)*100}%)">`;
+  for(const [n,x,y,w] of SHOTS)if(t>=x&&t<y+.35&&(x>18)===(i===1)){const first=x===a,q=first?1:io((t-x)/.35);h+=`<div class=abs style="inset:0;overflow:hidden;clip-path:inset(0 0 0 ${(1-q)*100}%)"><img src="${br(n,t,x)}" style="transform:scale(${1.04+.02*(t-x)})"><div class=grad></div><div class="key an"><i style="transform:scaleY(${p(t,x+.2)})"></i>${w.split('<br>').map((l,j)=>rise(l,p(t,x+.2+j*.1))).join('')}</div></div>`}
+  h+=`<div class=abs style="left:0;bottom:0;width:100%;height:10px;background:var(--b)"></div></div>`}
+ // corak bayaran (tanpa harga rekaan)
+ if(t>=C.m4&&t<32.2){const a=C.m4+.35,o=1-io((t-31.75)/.3),y=1040;
+  const bars=(k,c)=>Array.from({length:12},(_,i)=>{const hh=k?46:(i?6:140),g=p(t,(k?C.m5+.1:a+.2)+i*.05);return `<rect x="${i*36}" y="${150-hh*g}" width=24 height="${hh*g}" rx=5 fill="${!k&&i?'#c3cde4':c}"/>`}).join('');
+  const card=(x,ti,su,k,c,at)=>`<div class=abs style="left:${x}px;top:${y}px;width:470px;height:340px;background:#fff;border-radius:24px;padding:22px 24px;opacity:${p(t,at)*o};transform:translateY(${(1-p(t,at))*50}px)"><div class=an style="font-size:44px;color:${c}">${ti}</div><div style="font-weight:800;font-size:25px;color:#0c1a45;margin:0 0 14px">${su}</div><svg width=422 height=190>${bars(k,c)}<text x=0 y=182 font-size=22 font-weight=600 fill="#4a587f">Bulan 1</text><text x=422 y=182 text-anchor=end font-size=22 font-weight=600 fill="#4a587f">Bulan 12</text></svg></div>`;
+  h+=card(60,'Home gym','Modal besar di awal',0,'#1f4be0',a)+card(550,'Membership','Bayar setiap bulan',1,'#12265f',C.m5)}
+ // PERBANDINGAN
+ if(t>=C.c1&&t<43){const k=io((t-C.c1)/.45)*(1-io((t-42.6)/.4)),R=t>=C.c5,foc=io((t-C.c5)/.5);
+  const col=(l,n,ti,its,c)=>`<div class=col style="left:${l}px;background:${c?'#fff':'#1f4be0'};color:${c?'#0c1a45':'#fff'};transform:translateY(${(c?1:-1)*0-(1-k)*105}%)"><div class=im><img src="${br(n,(t-32)%4,0)}"><div class=abs style="inset:0;background:#0c1a45;opacity:${.55*(c?1-foc:foc)}"></div></div><h2 class=an style="color:${c?'#1f4be0':'#fff'};font-weight:400">${ti}</h2>${its.map(([w,at],i)=>`<div class=it style="top:${466+i*122}px;height:80px;opacity:${p(t,at)};transform:translateX(${(1-p(t,at))*-40}px)">${tick(c)}<span>${w}</span></div>`).join('')}</div>`;
+  h+=col(0,'machine','Gym membership',[['Suasana gym',C.c1+.7],['Banyak equipment',C.c2],['Konsisten keluar training',C.c3]],0)+col(540,'homedb','Home gym',[['Jimat masa',C.c5+.5],['Fleksibel',C.c6],['Ikut kemampuan sendiri',C.c7]],1);
+  h+=`<div class="abs an blue" style="left:480px;top:${190-(1-k)*1100}px;width:120px;height:120px;border-radius:60px;border:8px solid #fff;display:grid;place-items:center;font-size:48px">vs</div>`}
+ // PENUTUP
+ const big=(a,b,l1,l2)=>{if(t<a||t>b)return;h+=`<div class="abs an" style="left:70px;top:1060px;color:#fff;opacity:${1-io((t-b+.25)/.25)};text-shadow:0 6px 30px rgba(8,16,48,.45)">${rise(l1,p(t,a),'font-size:84px')}${rise(l2,p(t,a+.12,.55),'font-size:178px')}</div>`};
+ big(C.e2,C.e3,'Bukan soal','dekat mana');big(C.e3,C.e5,'Tapi boleh ke kau','<span style="background:var(--b);padding:0 24px 6px;border-radius:20px;display:inline-block">konsisten</span>');
+ big(C.e6,55,'Yang menentukan hasil','<span style="background:var(--b);padding:0 24px 6px;border-radius:20px;display:inline-block">konsistensi</span>');
+ // PRODUK
+ if(t>=C.s2-.1){const k=p(t,C.s2-.1,.6);h+=`<div class=abs style="left:70px;top:1090px;width:940px;height:290px;background:#fff;border-radius:28px;opacity:${k};transform:translateY(${(1-k)*70}px)"><div class=abs style="left:36px;top:52px;transform:rotate(${-8+3*(t-C.s2)/3}deg)">${DB}</div><div class=abs style="left:478px;top:66px"><div class=an style="font-size:74px;color:var(--b)">Dumbbell set</div><div style="font-weight:800;font-size:31px;color:#0c1a45;margin-top:8px;line-height:1.3">Cukup untuk mula<br>dari rumah</div></div></div>`}
+ ov.innerHTML=h;
+ const c=CAPS.find(c=>t>=c.a&&t<c.b);cap.innerHTML=c?c.text.replace(/\*(.+?)\*/g,'<b>$1</b>'):'';if(c)cap.style.opacity=.3+.7*p(t,c.a,.2);
+}
+window.seek=async t=>{draw(t);if(FOOT)camimg.src=`../footage/frames/${f(Math.min(FOOT,Math.floor(t*30)+1))}.jpg`;await document.fonts.ready;await Promise.all([...document.images].filter(i=>i.getAttribute('src')).map(i=>i.decode()));};
+</script>
