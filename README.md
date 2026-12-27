@@ -2,7 +2,7 @@
 
 Home Gym vs Gym Membership: video TikTok 60 saat (1080x1920, 30 fps).
 
-`output/preview.mp4` ialah preview tanpa suara. Siluet ialah tempat untuk footage talking-head sebenar.
+`output/preview.mp4` ialah preview pertama tanpa suara. Siluet ialah tempat untuk footage talking-head sebenar. `src/render.js` menghasilkan `output/preview-v2.mp4`, yang tidak disimpan dalam repo kerana mengandungi gambar Pinterest milik pihak lain.
 
 ## Bina semula
 1. `bash src/get-broll.sh` (muat turun B-roll)
