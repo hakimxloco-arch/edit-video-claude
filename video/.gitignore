@@ -2,3 +2,4 @@ node_modules/
 renders/
 .hyperframes/
 assets/source*
+__pycache__/
