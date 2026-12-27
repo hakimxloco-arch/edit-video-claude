@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="ms"><head><meta charset="utf-8"><title>AKU KURUS SEBAB HUTANG</title>
+<meta name="viewport" content="width=1080, height=1920">
+<style>
+@font-face{font-family:Anton;src:url(assets/anton.woff2)}
+@font-face{font-family:Inter;font-weight:600;src:url(assets/inter-latin-600-normal.woff2)}
+@font-face{font-family:Inter;font-weight:800;src:url(assets/inter-latin-800-normal.woff2)}
+html,body{margin:0;background:#000}#root{position:relative;width:1080px;height:1920px;overflow:hidden}canvas{position:absolute;inset:0;width:1080px;height:1920px}
+</style></head><body>
+<div id="root" data-composition-id="root" data-start="0" data-duration="45" data-width="1080" data-height="1920">
+<canvas id="c" width="1080" height="1920"></canvas>
+<audio id="music" src="assets/music.wav" data-start="0" data-duration="45" data-track-index="1" data-volume="0.8"></audio>
+<audio id="sfx" src="assets/sfx.wav" data-start="0" data-duration="45" data-track-index="2" data-volume="0.75"></audio>
+<!--VO-->
+</div>
+<script src="assets/gsap.min.js"></script>
+<script src="src/timing.js"></script>
+<script src="src/engine.js"></script>
+<script src="src/film.js"></script>
+<script>
+const clock={t:0},tl=gsap.timeline({paused:true,onUpdate:()=>render(clock.t)});
+tl.to(clock,{t:45,duration:45,ease:"none"},0);
+window.__timelines=window.__timelines||{};window.__timelines.root=tl;
+render(0);
+document.fonts.load('40px Anton').then(()=>Promise.all([document.fonts.load('600 40px Inter'),document.fonts.load('800 40px Inter')])).then(()=>render(tl.time()));
+</script></body></html>
