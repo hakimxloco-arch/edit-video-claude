@@ -9,8 +9,10 @@ W = (1,1,1); NECK = V(0,.02,1.09); HS = .80      # HS = skala kepala
 SH = {x:V(x*.175,.005,.985) for x in (1,-1)}; EL = {x:V(x*.325,.0,.805) for x in (1,-1)}; WR = {x:V(x*.455,-.03,.615) for x in (1,-1)}
 HP = {x:V(x*.095,.0,.56) for x in (1,-1)}; KN = {x:V(x*.125,-.02,.33) for x in (1,-1)}; AN = {x:V(x*.16,.01,.10) for x in (1,-1)}
 # peta badan dewasa: lebih tinggi & bahu lebih lebar (mesh dibina dalam ruang asal, kemudian dipetakan)
+import os
+LEG = float(os.environ.get('LEG',0)); leg_ = lambda z: LEG*np.clip((z-.10)/.46,0,1)          # LEG>0: kaki lebih panjang (badan realistik)
 def tall(p):
-    p = np.array(p,float); z = p[...,2].copy(); u = np.clip((z-.62)/.30,0,1); p[...,2] = z+.185*np.maximum(0,z-.12); p[...,0] *= 1+.17*u*u*(3-2*u)*np.clip((1.12-z)/.05,0,1); return p
+    p = np.array(p,float); z = p[...,2].copy(); u = np.clip((z-.62)/.30,0,1); p[...,2] = z+.185*np.maximum(0,z-.12)+leg_(z); p[...,0] *= 1+.17*u*u*(3-2*u)*np.clip((1.12-z)/.05,0,1); return p
 SH0,EL0,WR0,HP0,KN0,AN0,NECK0 = SH,EL,WR,HP,KN,AN,NECK
 sh_x = {x:tall(SH[x]) for x in (1,-1)}; WID = {x:sh_x[x][0]-SH[x][0] for x in (1,-1)}
 SH1 = sh_x; EL1 = {x:tall(EL[x]*V(1,1,1)) for x in (1,-1)}; WR1 = {x:tall(WR[x]) for x in (1,-1)}; HP1 = {x:tall(HP[x]) for x in (1,-1)}; KN1 = {x:tall(KN[x]) for x in (1,-1)}; AN1 = AN; NECK1 = tall(NECK)+V(0,0,.030)
@@ -171,8 +173,11 @@ class Hero:
     def build_body(s):
         shirt = cel('baju','#30333F','#181A24',.14,img=to_img('logo',logo()),rest_uv=(-.168,.715,.150,.164)); sk = cel('kulit',SKIN,SKSH,.10); sh = cel('seluar','#1F47DE','#112A92',.10); st = cel('jalur','#F4F6FF','#A9B4E0',.10); so = cel('kasut','#F4F6FF','#A9B4E0',.05); sb = cel('kasutb','#1F47DE','#112A92',.05); sole = cel('tapak','#2B2D3A','#15161F',.05)
         B = lambda x: 2 if x == 1 else 7
-        P = [ell((0,.0,.80),(.190,.142,.26),W,.06), ell((0,.0,.93),(.185,.128,.120),W,.06), ell((0,.0,.64),(.198,.150,.16),W,.06)]
-        for x in (1,-1): e = SH[x]+(EL[x]-SH[x])*1.02; P.append(cone(SH[x],e,.084,.092,W,.05))
+        P = [ell((0,.0,.80),(.172,.122,.26),W,.06), ell((0,.0,.93),(.182,.120,.120),W,.06), ell((0,.0,.64),(.178,.132,.16),W,.06)] if LEG else [ell((0,.0,.80),(.190,.142,.26),W,.06), ell((0,.0,.93),(.185,.128,.120),W,.06), ell((0,.0,.64),(.198,.150,.16),W,.06)]
+        for x in (1,-1): e = SH[x]+(EL[x]-SH[x])*1.02; P.append(cone(SH[x],e,*((.076,.078) if LEG else (.084,.092)),W,.05))
+        if LEG:                                        # badan realistik: bahu bercerun, dada & pinggang
+            for x in (1,-1): P.append(cone((x*.045,.022,1.085),(x*.165,.006,1.000),.058,.070,W,.05))
+            P.append(ell((0,-.045,.95),(.150,.085,.085),W,.06))
         P.append(ell((0,0,.42),(.5,.5,.125),W,.008,op=1))
         for x in (1,-1): dr = nrm(EL[x]-SH[x]); c = EL[x]+dr*.105; P.append(ell(c,(.16,.16,.095),W,.008,bframe(dr,V(0,1,0)),op=1))
         for x in (1,-1): c = EL[x]; P.append(ell(c,(.066,.066,.05),W,.006,bframe(nrm(EL[x]-SH[x]),V(0,1,0)),op=1))
@@ -239,7 +244,7 @@ class Hero:
     def pose(s, **kw):
         q = {**REST,**kw}; s.root.location = (q['x'],q['y'],q['z']); s.root.rotation_euler = (0,0,q['yaw']); T = np.zeros((12,3,4)); sq = q['sq']; hand = q.get('hand','open')
         def put(b,R,o,n): T[b,:,:3] = R; T[b,:,3] = n-R@o
-        fz = lambda z: z+.20*np.clip((z-.45)/.3,0,1)+.20*np.clip((z-.95)/.17,0,1)
+        fz = lambda z: z+leg_(z)+.20*np.clip((z-.45)/.3,0,1)+.20*np.clip((z-.95)/.17,0,1)
         H0 = tall(V(0,0,.56)); H = H0+V(q['hx'],q['hy'],-q['hip']); Rh = Rz(q['twist']*.4)@Rx(q['lean']*.4)@Ry(q['side']*.5); St = np.diag([1+sq*.4,1+sq*.4,1-sq]); put(0,Rh@St,H0,H)
         C0 = tall(V(0,0,.66)); C = H+Rh@St@(C0-H0); R = Rz(q['twist'])@Rx(q['lean'])@Ry(q['side']); put(1,R@St,C0,C); s.chest.matrix_local = M4(R@St,C-R@St@C0)
         Nk = C+R@St@(NECK1-C0); RH = R@Rx(-q['lean']*.8)@Rz(q['hyaw'])@Rx(q['hpitch'])@Ry(q['hroll']); s.head.matrix_local = M4(RH*HS,Nk); s.grip = {}

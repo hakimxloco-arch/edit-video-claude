@@ -3,7 +3,8 @@ studio45.py <lapisan> <3D> <keluar> <i> <n> [frame,..]   (kapsyen & grafik gerak
 import sys,os,json; import numpy as np; D=os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0,D)
 _s=open(D+'/studio.py').read(); _s=_s[:_s.index('# ---------- arahan lakonan')].replace('cgi_timeline.json','v45_timeline.json'); _i=_s.index("C=dict(vs="); _s=_s[:_i]+_s[_s.index("ss=lambda",_i):]; exec(_s)
 from shots45 import SH3,END45
-KEP,KUC,KL,KR=[tex(n) for n in ('kepala','kucing','kakiL','kakiR')]
+KEP,KUC,KL,KR,KKC=[tex(n) for n in ('kepala','kucing','kakiL','kakiR','kepalakucing')]
+HM,HC=.00067,.00079                        # meter/piksel gambar: kepala orang (nisbah dewasa) & kucing
 def talk(t):
     k=t*FPS; i=int(k); f=k-i; g=lambda a:a[min(len(a)-1,max(0,i))]*(1-f)+a[min(len(a)-1,max(0,i+1))]*f; return float(g(ENV)),float(g(WID))
 def blinks(t,s,q=2.7):
@@ -42,36 +43,32 @@ def seq_bg(sh,f): return load('bg',f)
 REP={}                                     # reaksi kucing pada setiap senaman
 def body_shot(sh,t,fr):
     n=sh['n']; u=t-sh['a']/FPS; J=json.load(open(f'{TD}/fg/{fr:05d}.json')) if os.path.exists(f'{TD}/fg/{fr:05d}.json') else None
-    b=seq_bg(sh,fr); b=np.zeros((PH,PW,3),np.float32) if b is None else b[...,:3]; b=cv2.GaussianBlur(b,(0,0),1.2*SK)*1.06
+    if n=='cmp': b=split(t)
+    else: b=seq_bg(sh,fr); b=np.zeros((PH,PW,3),np.float32) if b is None else b[...,:3]; b=cv2.GaussianBlur(b,(0,0),1.2*SK)*1.06
     fg=load('fg',fr)
     if J is None or fg is None: return b
-    al=1.
-    c=catp(t); nx,ny,sc=J['neck']; cx,cy,cs=J['cat']; pop=1.; ck=.00080; light=1.0
-    if n=='stand':
-        v=u-1.15; pop=back(v/.28,2.6) if v>0 else 0; c['sq']+=.22*math.exp(-max(v,0)*7)*math.cos(max(v,0)*17); c['R']=RU(ss((v-.25)/.2),26*math.sin(v*16)); c['yaw']-=.5*ss((v-.1)/.2)
-    elif n=='curl': w=math.sin(2*pi*u/1.5); c['roll']+=.10*w; c['hy']+=8*abs(w); c['L']=LU(ss(w*1.5)); c['R']=RU(ss(-w*1.5)); c['yaw']-=.7
-    elif n=='press': g=.5-.5*math.cos(2*pi*u/1.45); c['L']=LU(g); c['R']=RU(g); c['pit']-=.8*g; c['yaw']-=.3
-    elif n=='lunge': g=.5-.5*math.cos(2*pi*u/1.35); j=math.sin(pi*((u/1.35)%1)); c['by']-=190*max(0,j)**1; c['sq']+=.12*math.cos(2*pi*u/1.35); c['L']=LP(max(0,j)); c['R']=RP(max(0,j))
-    elif n=='run': w=math.sin(2*pi*u/.31); c['L']=LP(.35*max(0,w)); c['R']=RP(.35*max(0,-w)); c['by']-=22*abs(w); c['yaw']=-.8; c['roll']+=.05*w
-    elif n=='squat': g=.5-.5*math.cos(2*pi*u/1.75); c['sq']+=.16*g; c['yaw']-=.7; c['L']=LU(1-g)
-    elif n=='bench': c['yaw']-=.6; c['bl']=max(c['bl'],.40); c['R']=RU(1,24*math.sin(u*13)); 
-    elif n=='point': e=ss((u-.5)/.3); c['L']=LU(e,18*math.sin(u*9)); c['yaw']-=.2
-    cx=min(cx,1075-.30*cs) if n!='point' else cx-.24*cs; cz=cs*ck*max(pop,.001); X=1015+(xx-cx)/cz; Y=1172+(yy-cy)/cz
-    if pop>.02: b=cshadow(b,cx,cy+6,cs*.30*pop*(1-.35*max(0,-c['by'])/190),.62)
-    if cy<J.get('fy',1e9) and n not in ('stand',): pass
-    if pop>.02: b=put_cat(b,X,Y,c,light)
-    if n!='bench' or 1:                       # bayang sentuh tapak kasut & alat
-        for fx,fy,fs in J['feet']: b=cshadow(b,fx,fy-4,fs*.15,.62)
-        for fx,fy,fs in J['base']: b=cshadow(b,fx,fy-4,fs*(.62 if n=='run' else .42 if n=='bench' else .13),.55)
-        fx=(J['feet'][0][0]+J['feet'][1][0])/2; b=cshadow(b,fx,max(J['feet'][0][1],J['feet'][1][1])-10,sc*.42,.35)
-    fg[...,:3]=np.clip(fg[...,:3]*1.12+fg[...,3:]*.016,0,255); b=over(b,fg)
-    # kepala
-    strain=dict(curl=.3,press=.35,lunge=.3,squat=.55,bench=.4,run=.2).get(n,0); g=.5-.5*math.cos(2*pi*u/dict(curl=.75,press=1.45,lunge=1.35,squat=1.75,bench=1.4).get(n,1)); p=face(t,brow=6*strain*g,bl=0)
-    if n=='stand': p['yaw']+=1.0*ss((u-1.35)/.2); p['brow']-=8*ss((u-1.3)/.15)
-    if n=='point': p['brow']-=6*bump(t,42,.5); p['pit']-=.2
-    ny+=.075*sc; hs=sc*.00090; q=J['roll']+(.10 if n!='run' else .04)*0; X=xx-nx; Y=yy-ny; a=q; co_,si=math.cos(a)/hs,math.sin(a)/hs; HX=452+co_*X+si*Y; HY_=622-si*X+co_*Y
-    hd=samp(KEP,*person_map(HX,HY_,p))
-    k=np.clip((ny+.02*sc*0+60-yy)/60,0,1); b=over(b,hd); return b
+    nx,ny,sc=J['neck']; kx,ky,ks=J['cat']; ks*=.64 if n!='cmp' else 1.
+    for q in J['feet']: b=cshadow(b,q[0],q[1]-3,q[2]*.12,.62)
+    if n!='cmp':
+        for q in (J['feet'][:2],J['feet'][2:]):
+            if q: b=cshadow(b,(q[0][0]+q[1][0])/2,max(q[0][1],q[1][1])-8,q[0][2]*(.36 if q is not J['feet'] else .3),.34)
+        for q in J['base']: b=cshadow(b,q[0],q[1]-4,q[2]*(.58 if n=='run' else .42 if n=='bench' else .13),.55)
+    fg[...,:3]=np.clip(fg[...,:3]*1.12+fg[...,3:]*.014,0,255); b=over(b,fg)
+    per=dict(curl=.75,press=1.45,lunge=1.35,squat=1.75,bench=1.4).get(n,1); g=.5-.5*math.cos(2*pi*u/per); st=dict(curl=.3,press=.35,lunge=.3,squat=.55,bench=.4,run=.2).get(n,0)
+    p=face(t,brow=6*st*g); c=catp(t)
+    if n=='stand': p['yaw']+=1.0*ss((u-1.35)/.2); p['brow']-=8*ss((u-1.3)/.15); c['yaw']-=.6*ss((u-1.5)/.2)
+    elif n=='point': p['brow']-=6*bump(t,42,.5)
+    elif n=='bench': c['bl']=max(c['bl'],.38)
+    elif n in('curl','lunge','squat'): c['yaw']-=.45*max(0,math.sin(t*1.3)); c['roll']+=.05*math.sin(2*pi*u/per)
+    elif n=='cmp': c['yaw']+=-1.0*ss((t-29.9)/.2)*ss((33.3-t)/.2)+1.0*ss((t-33.35)/.2)*ss((36.7-t)/.2); c['e1']+=.4*bump(t,30,.15); c['e2']-=.4*bump(t,33.5,.15)
+    ao=lambda b,x,y,w,k: b*(1-k*np.exp(-(((xx-x)/w)**2+((yy-y)/(w*.42))**2))[...,None])
+    def head(b,T_,mp,pose,x,y,m,rl,px,py):
+        co_,si=math.cos(rl)/m,math.sin(rl)/m; X=xx-x; Y=yy-y; return over(b,samp(T_,*mp(px+co_*X+si*Y,py-si*X+co_*Y,pose)))
+    def man(b): return head(ao(b,nx,ny+.055*sc,sc*.13,.5),KEP,person_map,p,nx,ny+.030*sc,sc*HM,J['roll'],452,640)
+    def cat_(b): return head(ao(b,kx,ky+.07*ks,ks*.18,.5),KKC,cat_map,c,kx,ky+.045*ks,ks*HC,J['croll'],960,832)
+    if n!='cmp': b=man(b)
+    if n!='stand' or u>1.06: b=cat_(b)
+    return b
 # ---------- kamera babak gambar: pusat(x,y), zum
 def cam_keys(K,t):
     for (a,p),(b,q) in zip(K,K[1:]):
@@ -97,8 +94,8 @@ def split(t):
     a,b=pan(L,270-900*(1-e),kl),pan(R,810+900*(1-e),kr); edge=540+(yy-960)*-.10; m=np.clip((edge-xx)*SK+.5,0,1)[...,None]; out=a*m+b*(1-m)
     ln=np.exp(-((xx-edge)/5)**2)[...,None]; gl=np.exp(-((xx-edge)/34)**2)[...,None]; out=out*(1-ln)+ln*np.array([190,240,255])+gl*np.array([10,95,140])*.8*min(1,e)
     # kucing di tengah menunjuk kiri / kanan
-    v=u-.45; pop=back(v/.35,2.2) if v>0 else 0
-    if pop>.02:
+    v=u-.45
+    if 0:
         pl=ss((t-29.9)/.2)*ss((33.3-t)/.2)+ss((t-36.8)/.2); pr=ss((t-33.35)/.2); w=.10*math.sin(t*10); c=catp(t,yaw=-1.0*ss((t-29.9)/.2)*ss((33.3-t)/.2)+1.0*ss((t-33.35)/.2)*ss((36.7-t)/.2),L=LP(pl,w*140),R=RP(pr,-w*140),sq=.18*math.exp(-max(0,v-.2)*7)*math.cos(v*17)); z=.72; X=955+(xx-540)/(z*pop); Y=1172+(yy-1905)/(z*pop); out=cshadow(out,540,1905,330,.6); out=put_cat(out,X,Y,c)
     return out
 SPL=(150,560)
@@ -124,7 +121,7 @@ def finish(b,t):
     v=1-.20*np.clip((((xx-540)/540)**2*.35+((yy-960)/960)**2*.65)-.25,0,1); b=b*v[...,None]
     y=shake(t); z=1.+.0008*abs(y)
     for a in (5.0,8.7,11.4,14.3,17.0,20.4,23.2,25.8,41.0): z+=.10*math.exp(-(t-a)*9) if a<=t<a+.8 else (.16*ss((t-a+.13)/.13) if a-.13<t<a else 0)
-    if 41<=t: z+=.24+.10*ss((t-41)/3)
+    if 41<=t: z+=.08+.12*ss((t-41)/3)
     if t>43.6: z+=.05*ss((t-43.6)/1.4)
     if abs(y)>.1 or z>1.001: b=cv2.warpAffine(b.astype(np.float32),np.float32([[z,0,(540*(1-z)+y*.5)*SK],[0,z,((960 if t<41 else 900)*(1-z)+y)*SK]]),(PW,PH),flags=1,borderMode=1)
     q=max([ss((t-a+.13)/.13) if a-.13<t<a else (1-ss((t-a)/.12) if a<=t<a+.12 else 0) for a in (5.0,11.4,17.0,20.4,23.2,29.0,38.0,41.0)]+[0])

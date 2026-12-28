@@ -77,4 +77,5 @@ if len(sys.argv)>3:
     for n,p in LEG.items(): q=np.zeros((H,W),np.uint8); cv2.fillPoly(q,[np.array(p,np.int32)],255); q0=cv2.GaussianBlur(q,(0,0),2.5).astype(np.float32)/255; core=cv2.erode(q,np.ones((41,41),np.uint8)); core=cv2.GaussianBlur(core,(0,0),5).astype(np.float32)/255; lum=cv2.GaussianBlur(ca[...,:3].mean(2),(0,0),2.2); q=q0*np.maximum(core,np.clip((lum-44)/26,0,1)); save(n,ca[...,:3],ca[...,3]/255*q); tot=np.maximum(tot,q0)
     tb=cv2.dilate(tot,np.ones((7,7),np.uint8)); fur=0
     nz=cv2.GaussianBlur(np.random.default_rng(1).normal(0,1,(H,W)).astype(np.float32),(0,0),2.2)*22; bodyc=(np.array([20,19,24],np.float32)[None,None]+nz[...,None]*.25); save('kucing',comp(ca[...,:3],bodyc,tb),ca[...,3]/255)
+    m=np.zeros((H,W),np.uint8); cv2.fillPoly(m,[np.array([(600,-9),(1312,-9),(1312,860),(1165,800),(1150,822),(1090,850),(1010,868),(930,868),(850,840),(795,815),(775,790),(600,860)],np.int32)],255); save('kepalakucing',ca[...,:3],ca[...,3]/255*cv2.GaussianBlur(m,(0,0),4).astype(np.float32)/255)
     t=np.full((H,W,3),(60,170,60),np.float32); q=np.hstack([ov(t,'kepala'),ov(t,'kucing'),ov(ov(t,'kakiL'),'kakiR')]); cv2.imwrite(O+'/chk3.jpg',q[::2,::2])
