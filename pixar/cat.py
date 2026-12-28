@@ -200,6 +200,7 @@ class Cat:
             RF = Rz(q[fy]-x*.2)@Rx(q[fp]); hp = H+Rh@St@(HP[x]-H0); an = V(*q[ft])+RF@(AN[x]-V(x*.16,-.03,0)); d = an-hp; d0 = AN[x]-HP[x]
             Q = bframe(d,V(0,1,0))@np.diag([1,1,np.linalg.norm(d)/np.linalg.norm(d0)])@bframe(d0,V(0,1,0)).T; put(4+4*i,Q,HP[x],hp); put(5+4*i,RF,AN[x],an)
         tr = Rh@Rz(q['tail']*.5); t0 = H+Rh@St@(TL[0]-H0); put(10,tr,TL[0],t0); t1 = t0+tr@(TL[1]-TL[0]); put(11,tr@Rz(q['tail']*.9)@Ry(q['tail']*.4),TL[1],t1)
+        if getattr(s,'lite',0): return      # untuk motion blur: rangka sahaja, tanpa bulu
         T = T.astype(np.float32)
         M = np.tensordot(s.bw,T[:12],(1,0)); v = np.einsum('nij,nj->ni',M[:,:,:3],s.bv.astype(np.float32))+M[:,:,3]
         s.body.data.vertices.foreach_set('co',v.ravel()); s.body.data.update()
