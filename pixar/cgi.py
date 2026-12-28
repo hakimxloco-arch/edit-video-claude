@@ -5,6 +5,8 @@ D = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, D)
 import bpy, numpy as np
 bpy.ops.wm.read_factory_settings(use_empty=True)
 from cat import *; import sets
+ANIME = os.environ.get('WATAK') == 'anime'
+if ANIME: import anime
 from mathutils import Vector, Matrix
 FPS = 24; pi = math.pi
 TL_ = json.load(open(D+'/../audio/cgi_timeline.json')); LN = {l['id']:l for l in TL_['lines']}; ENV = np.array(TL_['env']); WID = np.array(TL_['wide'])
@@ -18,7 +20,7 @@ L_ = lambda a,b,q: np.asarray(a,float)*(1-q)+np.asarray(b,float)*q
 def back(x,c=1.7): x = min(1,max(0,x)); return 1+(c+1)*(x-1)**3+c*(x-1)**2
 rng = np.random.default_rng(3)
 sc = bpy.context.scene; w = sc.world = bpy.data.worlds.new('w'); w.use_nodes = True; bg = w.node_tree.nodes['Background']
-m = sets.M(); P = sets.Set('prop'); FX = sets.Set('fx'); AR = sets.Set('arena'); cat = Cat()
+m = sets.M(); P = sets.Set('prop'); FX = sets.Set('fx'); AR = sets.Set('arena'); cat = anime.Hero() if ANIME else Cat()
 MV = []                                   # semua objek bergerak (untuk motion blur)
 def mv(o): o.rotation_mode = 'QUATERNION'; MV.append(o); return o
 def place(o, loc, R=None, s=1.):
@@ -114,6 +116,10 @@ def mini_gym():
     return sets.join(o,'minigym')
 MH, MG = mv(P.add(mini_home())), mv(P.add(mini_gym()))
 cp = sets.join([P.box((0,0,0),(.20,.008,.125),m['blue'],.003), P.box((0,-.005,.028),(.20,.004,.022),m['white'],.001), P.box((-.055,-.005,-.03),(.05,.004,.03),m['gold'],.001), P.box((.04,-.005,-.035),(.07,.004,.012),m['white'],.001)],'kad'); P.add(cp); cp.hide_render = True
+if ANIME:                                 # garis luar anime pada semua prop & perabot
+    done = set()
+    for o,t_ in [(o,.0055) for o in list(bells.values())+[bar,gold]+pr_+gc]+[(MH,.012),(MG,.012),(cp,.005)]+[(g[0],.010) for g in HP_+GP_]:
+        if o.type == 'MESH' and o.data.name not in done and not any(m_ and m_.name in ('sky','city0','city1','led','ledw') for m_ in (o.data.materials if len(o.data.materials)==1 else [])): done.add(o.data.name); anime.outline_obj(o,t_)
 CARD = [mv(shared(cp,P)) for _ in range(16)]
 # podium + dumbbell hero yang bercantum
 PED = [mv(P.cyl((0,0,0),(0,0,.40),.52,m['white'],96,bev=.03)), mv(P.cyl((0,0,.10),(0,0,.16),.524,ice,96,bev=.004))]
@@ -125,7 +131,9 @@ HR_ = [(V(*o.location),o.rotation_quaternion.copy()) for o in HERO]
 SIDE = [mv(P.add(sets.dumbbell(P,m,.20,.088))), mv(P.add(sets.dumbbell(P,m,.17,.075)))]
 
 # ---------- teks 3D, setiap huruf satu objek
-FNT = bpy.data.fonts.load(D+'/../fonts/anton.ttf'); tw = sets.paint('txtW',(.93,.95,1),.35,coat=.4,emit=.55); tb = sets.paint('txtB',sets.lin('#0B3CFF'),.3,coat=.4,emit=.75); tg_ = m['gold']
+FNT = bpy.data.fonts.load(D+'/../fonts/anton.ttf'); tw = sets.paint('txtW',(.93,.95,1),.35,coat=.4,emit=.55); tb = sets.paint('txtB',sets.lin('#0B3CFF'),.3,coat=.4,emit=.75)
+if ANIME: tw = sets.paint('txtWa',(1,1,1),.5,emit=1.1); tb = sets.paint('txtBa',sets.lin('#0A46F5'),.5,emit=.9)
+tg_ = m['gold']
 def tcurve(s, ex): 
     c = bpy.data.curves.new('t','FONT'); c.body = s; c.font = FNT; c.size = 1; c.extrude = ex; c.bevel_depth = .008 if ex else 0; c.bevel_resolution = 2; o = bpy.data.objects.new('t',c); sc.collection.objects.link(o); bpy.context.view_layer.update(); return o
 def width(s): o = tcurve('H'+s+'H',0); x = o.dimensions.x; bpy.data.objects.remove(o); return x
@@ -141,7 +149,9 @@ def word(s, h, face=tw, side=tb):
         q = mv(bpy.data.objects.new('L_'+c,me)); FX.col.objects.link(q); out.append((q,(x0+cx-tot/2+(0))*h,(cy_-.43)*h,len(out)))
     return out
 TXT = []      # (babak, huruf, z, jarak y, mula, tamat, mod)
-def T(sh, s, h, z, y, a, b=None, face=tw, side=tb, mode='drop'): TXT.append((sh,word(s,h,face,side),z,y,a,b,mode,rng.uniform(-1,1,(len(s),3))))
+def T(sh, s, h, z, y, a, b=None, face=tw, side=tb, mode='drop'):
+    if ANIME and z > 1: z += .21
+    TXT.append((sh,word(s,h,face,side),z,y,a,b,mode,rng.uniform(-1,1,(len(s),3))))
 C_ = dict(CUTS)
 T('hook','MANA LEBIH',.40,2.40,.75,2.16); T('hook','BERBALOI?',.50,1.93,.75,2.86,face=tb,side=tw)
 T('vs','HOME GYM',.38,2.42,.75,4.10); T('vs','VS',.22,2.13,.75,4.60,face=tb,side=tw); T('vs','MEMBERSHIP',.38,1.82,.75,5.45)
@@ -156,6 +166,7 @@ T('show','DUMBBELL',.42,2.34,.75,A('m6')+1.50); T('show','SET',.46,1.86,.75,A('m
 cam = bpy.data.cameras.new('c'); co = mv(bpy.data.objects.new('c',cam)); sc.collection.objects.link(co); sc.camera = co; cam.sensor_fit = 'VERTICAL'; cam.sensor_height = 36; cam.dof.use_dof = True
 r = sc.render; r.engine = 'CYCLES'; cy = sc.cycles; cy.use_denoising = True; cy.samples = int(os.environ.get('SPP',5)); r.threads_mode = 'FIXED'; r.threads = int(os.environ.get('THR',2)); cy.use_adaptive_sampling = False; cy.max_bounces = 3; cy.diffuse_bounces = 1; cy.glossy_bounces = 3
 cy.sample_clamp_indirect = 3; cy.sample_clamp_direct = 14; r.use_persistent_data = True; sc.cycles_curves.shape = 'RIBBONS'; sc.view_settings.view_transform = 'AgX'; sc.view_settings.look = 'AgX - High Contrast'
+if ANIME: sc.view_settings.view_transform = 'Khronos PBR Neutral'; sc.view_settings.look = 'None'; sc.view_settings.exposure = float(os.environ.get('EXPO',-.35))
 r.image_settings.file_format = 'PNG'; r.image_settings.color_mode = 'RGB'; r.image_settings.compression = 40; r.use_motion_blur = os.environ.get('MB','1') == '1'; r.motion_blur_shutter = .5; r.motion_blur_position = 'CENTER'
 cat.root.rotation_mode = 'XYZ'
 
@@ -214,6 +225,11 @@ def act(name, t, a, b):
         F.update(brow=-.3,lid=.20,smile=.4,gz=.10 if .9<u<3 else 0); base['hpitch'] += .10*(ss((u-.9)*4)-ss((u-3)*4)); hold = 'show'
         az = -58+58*g+4*math.sin(t*.7)*g; d = 1.35+2.85*g; h = .62+.62*g; tg = L_((0,-1.12,.50),(0,-.35,1.16),g); lens = 50; roll = -.12*(1-g)
         if u > END-a-1.5: k['hr'] = np.array(k['hr'])+V(.07*math.sin(u*14),0,0)
+    if ANIME:
+        k['hand'] = dict(bells='fist',bar='fist',gold='fist',mini='tray').get(hold,'open'); tg = tg+V(0,0,.09)
+        if name == 'gold' and t < BOOM: k['hand'] = 'fist'; k['hip'] = k['hip']+.15; k['lean'] = k['lean']+.18
+        elif name == 'gold': k['hand'] = 'open'
+        F['brow'] = F['brow']*.55; F['lid'] = F['lid']*.55 if F['lid'] < .5 else F['lid']; F['smile'] = F['smile']+(.65 if name != 'gold' else .1); base['tail'] = 0
     # whip pan di setiap potongan
     if name != 'hook': az += 95*max(0,1-u/.26)**3
     if name != 'show': az -= 95*max(0,1-(b-t)/.20)**3
@@ -221,7 +237,7 @@ def act(name, t, a, b):
     if name != 'win': tw_ = max(-60,min(60,az)); base['yaw'] = math.radians(tw_*.45); base['hyaw'] += math.radians(tw_*.45)
     else: base['yaw'] = 0
     p = {**base, **F}; 
-    for n_,v_ in k.items(): p[n_] = v_+base[n_]*(.5 if n_ == 'hroll' else 1) if n_ in ('hyaw','hroll') else v_
+    for n_,v_ in k.items(): p[n_] = v_ if isinstance(v_,str) else v_+base[n_]*(.5 if n_ == 'hroll' else 1) if n_ in ('hyaw','hroll') else v_
     p['open'] = float(np.clip(o,0,1)); p['wide'] = float(wd); p['lid'] = max(p['lid'], blink(t)*.98)
     if name == 'home': p['z'] = p.get('z',0)+.038
     shake = sum(s*math.exp(-(t-x)*6)*(t>x) for x,s in ((LAND,.055),(BOOM,.05),(C_['win']+.05,.015),(C_['show']+.70,.012)))
@@ -241,6 +257,10 @@ def apply(t, lite=False):
     co.location = pos; co.rotation_quaternion = look_at(pos,tg,roll); cam.lens = lens
     if not lite:
         cam.dof.aperture_fstop = {'home':5.,'show':2.8 if t<A('m6')+1.4 else 4.}.get(n,4.); foc = V(0,-.2,1.05+p.get('z',0)) if n != 'show' else L_((0,-1.12,.50),(0,-.55,1.0),ss((t-A('m6')-.95)/1.5)); cam.dof.focus_distance = max(.4,float(np.linalg.norm(pos-foc)))
+        if ANIME:
+            cam.dof.aperture_fstop *= 2; dy = .5+.5*math.cos(2*pi*min(1,max(0,(t-NIGHT)/(b-NIGHT-.1)))) if n == 'home' else 0
+            if n == 'home': anime.set_tint(Lit=L_((.52,.62,1.02),(1.34,1.28,1.2),dy),Shade=L_((.40,.50,1.05),(1.2,1.1,1.2),dy),Rim=L_((.35,.6,1.3),(1.3,1.2,1.0),dy))
+            else: anime.set_tint(Lit=(1.28,1.26,1.27),Shade=(.92,.92,1.3),Rim=(1.3,.85,.25) if n == 'gold' else (.30,.60,1.5))
         rig.rotation_euler = (0,0,ar*.8 if n != 'win' else ar)
         HOM.col.hide_render = n != 'home'; GYM.col.hide_render = n != 'gym'; k = {'home':.0,'gold':.72,'gym':1.0}.get(n,1.)
         for l,e in zip(KEY,KE): l.data.energy = e*k; l.hide_render = k == 0
@@ -306,6 +326,8 @@ def apply(t, lite=False):
         elif n == 'win': y = u-.10; f = 1-math.exp(-max(0,y)*6); s = min(1,max(0,y*9)); loc = V(math.cos(an+y*.12)*(.35+rr*f),math.sin(an+y*.12)*(.35+rr*f),.05+hh*f-.05*y); y *= .25
         elif n == 'show': y = u+1; s = 1; loc = V(math.cos(an)*(.6+rr*.8),math.sin(an)*(.6+rr*.8)+.3,(hh*1.3+3-vz*.55*y)%3.4); y *= .5
         if loc[2] < .02 and s: loc[2] = .02
+        if ANIME and s:                       # jangan lalu di depan muka
+            fc = body_at(p)+V(0,-.1,1.45); r_ = fc-pos; q_ = np.dot(V(*loc)-pos,r_)/np.dot(r_,r_); s *= ss((np.linalg.norm(V(*loc)-pos-r_*q_)-.26*max(.2,q_))/.08) if 0 < q_ < 1.05 else 1
         place(o,loc,np.array(Matrix.Rotation(sp*(y if s else 0),3,Vector(ax))),s)
     # podium & dumbbell hero
     e = ss((u-.02)/.40) if hold == 'show' else 0
