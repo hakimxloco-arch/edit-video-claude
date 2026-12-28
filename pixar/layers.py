@@ -66,3 +66,15 @@ t=np.full((H,W,3),(60,170,60),np.float32);
 def ov(b,n): r=cv2.imread(f'{O}/{n}.png',-1).astype(np.float32); return comp(b,r[:H,:,:3],r[:H,:,3]/255)
 q=ov(ov(ov(t,'person'),'hand'),'cat'); q2=ov(t,'person'); q3=ov(full[UP:UP+H],'desk')
 cv2.imwrite(O+'/chk.jpg',np.hstack([q,q2,q3])[::2,::2])
+
+# ---------- lapisan untuk badan 3D: kepala+leher sahaja, kucing dengan kaki depan berasingan
+if len(sys.argv)>3:
+    per=cv2.imread(O+'/person.png',-1).astype(np.float32); m=np.zeros((H,W),np.uint8)
+    cv2.fillPoly(m,[np.array([(240,-9),(760,-9),(760,420),(612,520),(570,560),(592,590),(560,640),(500,678),(440,682),(370,650),(318,590),(292,520),(290,482),(240,400)],np.int32)],255)
+    save('kepala',per[...,:3],per[...,3]/255*cv2.GaussianBlur(m,(0,0),5).astype(np.float32)/255)
+    ca=cv2.imread(O+'/cat.png',-1).astype(np.float32); LEG=dict(kakiL=[(752,1000),(790,975),(840,972),(880,1005),(900,1060),(918,1120),(918,1178),(782,1178),(778,1110),(745,1050)],kakiR=[(1000,1020),(1050,1003),(1110,1005),(1150,1030),(1165,1052),(1120,1110),(1080,1180),(928,1180),(928,1130),(965,1085)])
+    tot=np.zeros((H,W),np.float32)
+    for n,p in LEG.items(): q=np.zeros((H,W),np.uint8); cv2.fillPoly(q,[np.array(p,np.int32)],255); q0=cv2.GaussianBlur(q,(0,0),2.5).astype(np.float32)/255; core=cv2.erode(q,np.ones((41,41),np.uint8)); core=cv2.GaussianBlur(core,(0,0),5).astype(np.float32)/255; lum=cv2.GaussianBlur(ca[...,:3].mean(2),(0,0),2.2); q=q0*np.maximum(core,np.clip((lum-44)/26,0,1)); save(n,ca[...,:3],ca[...,3]/255*q); tot=np.maximum(tot,q0)
+    tb=cv2.dilate(tot,np.ones((7,7),np.uint8)); fur=0
+    nz=cv2.GaussianBlur(np.random.default_rng(1).normal(0,1,(H,W)).astype(np.float32),(0,0),2.2)*22; bodyc=(np.array([20,19,24],np.float32)[None,None]+nz[...,None]*.25); save('kucing',comp(ca[...,:3],bodyc,tb),ca[...,3]/255)
+    t=np.full((H,W,3),(60,170,60),np.float32); q=np.hstack([ov(t,'kepala'),ov(t,'kucing'),ov(ov(t,'kakiL'),'kakiR')]); cv2.imwrite(O+'/chk3.jpg',q[::2,::2])
