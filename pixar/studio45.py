@@ -47,6 +47,11 @@ def body_shot(sh,t,fr):
     else: b=seq_bg(sh,fr); b=np.zeros((PH,PW,3),np.float32) if b is None else b[...,:3]; b=cv2.GaussianBlur(b,(0,0),1.2*SK)*1.06
     fg=load('fg',fr)
     if J is None or fg is None: return b
+    if n=='stand' and u<.80:                   # hujung lantai 3D nampak dari jauh: sambung lantai dgn gradien gelap
+        y0=int((max(q[1] for q in J['feet'][:2])+34)*SK); w=1-ss((u-.55)/.22); row=cv2.GaussianBlur(b[y0-3:y0+3].mean(0,keepdims=True).astype(np.float32),(0,0),60*SK); yy_=np.arange(PH-y0)[:,None,None]/SK
+        fill=row*(.38+.62*np.exp(-yy_/300)); m=w*np.clip(yy_/70,0,1); b=b.copy(); b[y0:]=b[y0:]*(1-m)+fill*m
+    if n=='stand' and u<=1.06:                 # kucing belum masuk: buang badannya dari render
+        fg=fg.copy(); fg[:,max(0,int((J['cat'][0]-.36*J['cat'][2])*SK)):]=0; J=dict(J,feet=J['feet'][:2])
     nx,ny,sc=J['neck']; kx,ky,ks=J['cat']; ks*=.64 if n!='cmp' else 1.
     for q in J['feet']: b=cshadow(b,q[0],q[1]-3,q[2]*.12,.62)
     if n!='cmp':
