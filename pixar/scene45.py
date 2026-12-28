@@ -155,6 +155,7 @@ def border():
         if n==0: continue
         v=np.empty(n*3,np.float32); o.data.vertices.foreach_get('co',v); v=v.reshape(-1,3)[::max(1,n//400)]; W_=np.array(M@o.matrix_world); q=v@W_[:3,:3].T+W_[:3,3]; q=q[q[:,2]<-.1]; X+=[540+(q[:,0]/-q[:,2]*fpx)]; Y+=[960-(q[:,1]/-q[:,2]*fpx)]
     X=np.concatenate(X);Y=np.concatenate(Y); c=lambda q:min(1,max(0,q)); r.use_border=True; r.use_crop_to_border=False; r.border_min_x=c(X.min()/1080-.015); r.border_max_x=c(X.max()/1080+.015); r.border_max_y=c(1-Y.min()/1920+.01); r.border_min_y=c(1-Y.max()/1920-.01)
+    if r.border_max_x-r.border_min_x<.03 or r.border_max_y-r.border_min_y<.03: r.border_min_x,r.border_max_x,r.border_min_y,r.border_max_y=0,.05,0,.05          # watak di luar skrin
 SH3=[s for s in SH3 if FG or s['n']!='cmp']
 ALL=[f for s in SH3 for f in range(s['a'],s['b'])]
 
