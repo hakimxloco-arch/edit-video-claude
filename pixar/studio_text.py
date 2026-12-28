@@ -1,0 +1,10 @@
+# T(teks, x, y, tinggi_px, mula, tamat, kuning?)  dalam piksel skrin 1080x1920
+T('MANA LEBIH',540,215,150,2.16,C['vs']-.02); T('BERBALOI?',540,395,170,2.86,C['vs']-.02,True)
+T('HOME GYM',540,185,150,4.12,5.18,True); T('MEMBERSHIP',540,185,150,5.42,6.30,True)
+T('EQUIPMENT',540,215,150,MID+.06,C['home']-.04); T('LENGKAP',540,400,180,MID+.50,C['home']-.04,True)
+T('TAK PERLU',540,190,140,13.72,16.46); T('KELUAR RUMAH',540,355,140,14.05,14.88,True); T('TUNGGU',540,365,165,15.15,16.46,True)
+T('BILA-BILA',540,230,150,17.30,C['gold']-.02); T('MASA',540,420,190,17.72,C['gold']-.02,True)
+T('EQUIPMENT',540,205,140,A('a5')+.04,BOOM+.02); T('MAHAL',540,380,175,A('a5')+.34,BOOM+.02,True)
+T('TAK JAMIN',540,205,140,BOOM+.22,C['win']-.02); T('HASIL!',540,385,175,BOOM+.52,C['win']-.02,True)
+T('KONSISTENSI',540,215,175,A('m5')+.02,C['show']-.02,True)
+T('DUMBBELL',540,190,150,A('m6')+1.50,END+.1); T('SET',540,360,165,A('m6')+1.78,END+.1,True)
