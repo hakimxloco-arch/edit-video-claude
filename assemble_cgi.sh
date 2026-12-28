@@ -1,4 +1,5 @@
 #!/bin/bash
+# blackfix: frame 00446 (kamera tembus dinding) diganti dgn frame 00445: ffmpeg -i 00445.png -vf gblur=sigma=45:sigmaV=2 00446.png
 # assemble_cgi.sh <folder frame 3D> <folder overlay> <keluaran.mp4> : bloom + vignette + kapsyen + audio
 set -e; F=$1; O=$2; cd "$(dirname "$0")"
 ffmpeg -v error -y -framerate 24 -i "$F/%05d.png" -framerate 24 -i "$O/%05d.png" -i audio/cgi_mix.wav -filter_complex \

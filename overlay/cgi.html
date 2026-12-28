@@ -2,6 +2,7 @@
 @font-face{font-family:Inter;src:url(../fonts/inter-latin-800-normal.woff2)}@font-face{font-family:Anton;src:url(../fonts/anton-latin-400-normal.woff2)}
 *{box-sizing:border-box;margin:0}html,body{background:transparent;width:1080px;height:1920px;overflow:hidden}
 #cap{position:absolute;left:0;top:1440px;width:1080px;display:flex;flex-wrap:wrap;justify-content:center;gap:4px 16px;padding:0 120px;font:800 56px/1.36 Inter;color:#fff;text-shadow:0 0 16px rgba(2,8,40,.95),0 3px 8px rgba(2,8,40,.9)}
+#cap span{-webkit-text-stroke:12px #061238;paint-order:stroke fill}
 #cap b{background:#1C46DC;border-radius:12px;padding:0 16px;text-shadow:none;box-shadow:0 0 34px rgba(50,100,255,.65)}
 </style><body><div id=r></div><script>
 const R=document.getElementById('r'),cl=x=>Math.min(1,Math.max(0,x)),bk=x=>{x=cl(x);return 1+2.9*(x-1)**3+1.9*(x-1)**2};
@@ -9,5 +10,5 @@ const R=document.getElementById('r'),cl=x=>Math.min(1,Math.max(0,x)),bk=x=>{x=cl
 const C=[[.62,'Kalau kau nak mula *workout,*'],[2.2,'sebenarnya mana lebih *berbaloi?*',3.88],[4.0,'Buat *home gym,*'],[4.64,'atau bayar *gym membership*'],[5.88,'setiap bulan?',7.9],
 [8.1,'Gym membership memang ada *kelebihan.*'],[10.15,'Equipment lebih *lengkap,*'],[11.22,'banyak pilihan *mesin.*',12.45],[12.6,'Tapi *home gym* pula,'],[13.62,'kau tak perlu *keluar rumah,*'],[14.94,'tak perlu *tunggu* equipment kosong,'],[16.5,'dan boleh workout *bila-bila masa.*',18.58],
 [18.76,'Equipment *mahal*'],[19.52,'tak menjamin badan jadi.',21.0],[21.18,'*Konsistensi*'],[21.84,'yang menentukan *hasil.*',23.2],[23.42,'Kalau nak mula *dari rumah,*'],[24.96,'*dumbbell set* pun dah cukup bagus,'],[26.42,'untuk bina *basic workout routine.*',29.0]];
-function seek(t){let h='';C.forEach((c,j)=>{const e=c[2]||C[j+1][0];if(t>=c[0]&&t<e){const i=bk((t-c[0])/.2);h=`<div id=cap style="transform:translateY(${(1-i)*18}px);opacity:${cl(i)}">`+c[1].split(/(\*[^*]+\*)/).filter(x=>x.trim()).map(x=>x[0]=='*'?`<b>${x.slice(1,-1)}</b>`:x.trim().split(' ').map(w=>`<span>${w}</span>`).join('')).join('')+'</div>'}});R.innerHTML=h}
+function seek(t){let h='';C.forEach((c,j)=>{const e=c[2]||C[j+1][0];if(t>=c[0]&&t<e){const i=bk((t-c[0])/.2);h=`<div id=cap style="top:${c[0]>24.9?1580:1440}px;transform:translateY(${(1-i)*18}px);opacity:${cl(i)}">`+c[1].split(/(\*[^*]+\*)/).filter(x=>x.trim()).map(x=>x[0]=='*'?`<b>${x.slice(1,-1)}</b>`:x.trim().split(' ').map(w=>`<span>${w}</span>`).join('')).join('')+'</div>'}});R.innerHTML=h}
 </script>
