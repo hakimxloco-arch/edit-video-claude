@@ -1,12 +1,24 @@
-// Royal blue + white look: every colour is remapped by lightness onto one royal blue ramp; pure white stays white.
-const RAMP=[[0,[6,10,34]],[.066,[9,14,44]],[.1,[16,28,96]],[.3,[22,44,150]],[.5,[25,56,186]],[.65,[30,66,204]],[.75,[40,82,220]],[.8,[48,92,228]],[.85,[62,107,236]],[.935,[104,143,248]],[.945,[222,231,255]],[1,[255,255,255]]];
-const memo={};
-function blue(s){if(typeof s!=='string')return s;if(memo[s])return memo[s];let r,g,b,a=1,m;
-  if(s[0]==='#'){const h=s.length===4?[...s.slice(1)].map(x=>x+x).join(''):s.slice(1);[r,g,b]=[0,2,4].map(i=>parseInt(h.substr(i,2),16))}else if(m=s.match(/^rgba?\(([^)]+)\)/)){[r,g,b,a=1]=m[1].split(',').map(Number)}else return s;
-  if(s.startsWith('rgba')&&r===255&&g===255&&a<.8)return `rgba(${a<.6?'150,178,255':'205,218,255'},${a})`;
-  if(s.startsWith('rgba')&&r===0)return s.replace('0,0,0','8,20,96');
-  const L=(r+g+b)/765;let o=RAMP.at(-1)[1];for(let i=1;i<RAMP.length;i++)if(L<=RAMP[i][0]){const[p,x]=RAMP[i-1],[q,y]=RAMP[i],k=(L-p)/(q-p);o=x.map((v,j)=>Math.round(v+(y[j]-v)*k));break}
-  const out=`rgba(${o},${a})`;if(Object.keys(memo).length<4000)memo[s]=out;return out}
+// Every colour is remapped by lightness onto the active palette's ramp; pure white stays white.
+// Choose with the page hash / PAL env: royal (default), oren, hijau, merah, ungu, teal, kuning, or mood (changes with the story).
+const STOPS=[0,.066,.1,.3,.5,.65,.75,.8,.85,.935,.945,1],hex=h=>[0,2,4].map(i=>parseInt(h.substr(i,2),16));
+const mk=(str,deep='0f1736')=>{const m=str.split(' ');const all=['060a1c','0a0f22',deep,...m,'ffffff'].map(hex);return STOPS.map((p,i)=>[p,all[i]])};
+const PALS={royal:mk('162c96 1938ba 1e42cc 2852dc 305ce4 3e6bec 688ff8 dee7ff','101c60'),
+ oren:mk('9c3206 d24c08 e65c10 f26c1a f87c28 ff9040 ffb97c fff0e0'),
+ kuning:mk('a86400 dd9200 eca40a f6b41a fbc02c ffcc46 ffe08a fff6dc'),
+ merah:mk('7a1020 ac182c c42036 d62c42 e03a50 ec5266 f796a2 ffe6e9'),
+ ungu:mk('3c1c84 5a2cb8 6a38cc 7a48dc 8856e6 9a6cf0 c0a2fa efe6ff'),
+ teal:mk('064e62 087a94 0b8eaa 12a2be 20b0ca 3cc2da 88dcec fff1cf'),
+ hijau:mk('0a5236 0e7c50 12905e 1aa46c 28b47a 42c68e 8ce2b8 e4f9ee')};
+const MOOD=[[5.3,'royal'],[11.5,'oren'],[17.9,'ungu'],[21.75,'kuning'],[26.55,'merah'],[33.7,'teal'],[40.75,'hijau'],[46.9,'royal'],[53.25,'oren'],[99,'royal']];
+const PICK=(location.hash.match(/pal=(\w+)/)||[])[1]||'royal';let PAL=PICK==='mood'?'royal':PICK;
+const memo={},setPalette=t=>{if(PICK==='mood')PAL=MOOD.find(m=>t<m[0])[1]};
+const FIXED={'#c4c4c4':'#ffd23f','#8b8b8b':'#f08a1d'}; // his striped T-shirt keeps one colour in the mood version
+function blue(s){if(typeof s!=='string')return s;if(PICK==='mood'&&FIXED[s])return FIXED[s];const M=memo[PAL]||(memo[PAL]={});if(M[s])return M[s];const R=PALS[PAL];let r,g,b,a=1,m;
+  if(s[0]==='#'){[r,g,b]=hex(s.length===4?[...s.slice(1)].map(x=>x+x).join(''):s.slice(1))}else if(m=s.match(/^rgba?\(([^)]+)\)/)){[r,g,b,a=1]=m[1].split(',').map(Number)}else return s;
+  if(s.startsWith('rgba')&&r===255&&g===255&&a<.8)return `rgba(${R[9][1].map(v=>Math.round(v+(255-v)*(a<.6?.3:.65)))},${a})`;
+  if(s.startsWith('rgba')&&r===0)return `rgba(${R[3][1].map(v=>v>>1)},${a})`;
+  const L=(r+g+b)/765;let o=R.at(-1)[1];for(let i=1;i<R.length;i++)if(L<=R[i][0]){const[p,x]=R[i-1],[q,y]=R[i],k=(L-p)/(q-p);o=x.map((v,j)=>Math.round(v+(y[j]-v)*k));break}
+  const out=`rgba(${o},${a})`;if(Object.keys(M).length<4000)M[s]=out;return out}
 for(const k of['fillStyle','strokeStyle']){const d=Object.getOwnPropertyDescriptor(CanvasRenderingContext2D.prototype,k);Object.defineProperty(CanvasRenderingContext2D.prototype,k,{get:d.get,set(v){d.set.call(this,blue(v))},configurable:true})}
 {const f=CanvasGradient.prototype.addColorStop;CanvasGradient.prototype.addColorStop=function(p,s){f.call(this,p,blue(s))}}
 
