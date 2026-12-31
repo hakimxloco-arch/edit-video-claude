@@ -32,7 +32,7 @@ function skincare(t){BG();const ask=t>16.05,z=io(seg(t,15.95,16.3));cam(lerp(540
   const sm=t>16.9;fig({x:745,s:1.5,mus:1,out:'fit',dir:-1,...(sm?{hip:[0,-182],hands:[[-150,-296],[150,-296]],el:[-1,1]}:HIPS(0,1)),face:sm?'laugh':ask?'smile':'smug',op:.5,fx:ask&&!sm?22:8,lx:1,shine:((t-14.7)*.9)%1.5,tilt:sm?.06*sin(t*10):0,sq:sm?1+.03*sin(t*14):1,bw:sin(t*10)*3});
   for(let i=0;i<5;i++){const q=(t*1.1+i/5)%1;star([610,900,1010,930,880][i],[560,540,820,760,1000][i],40*sin(q*PI),t+i)}
   if(ask){const b=back(seg(t,16.05,16.3));grp(()=>{ell(0,0,190,140,'#fff',INK,8);poly([[-70,118],[-50,196],[0,136]],'#fff',INK,8);poly([[-74,108],[-50,176],[4,126]],'#fff');
-     rr(-88,-62,66,112,14,'#fff',INK,7);rr(-74,-92,38,30,6,DARK,INK,5);rr(-88,-24,66,38,0,'#c4c4c4',INK,5);star(-55,-5,14,0);text('?',58,2,150,INK,{r:.1*sin(t*9)})},330,430,b)}})}
+     rr(-88,-62,66,112,14,'#fff',INK,7);rr(-74,-92,38,30,6,DARK,INK,5);rr(-88,-24,66,38,0,'#c4c4c4',INK,5);star(-55,-5,14,0,INK);text('?',58,2,150,INK,{r:.1*sin(t*9)})},330,430,b)}})}
 
 function outfits(t){BG();const L=[['tight0',17.9],['fit',18.95],['gym',19.74],['suit',20.2],['melayu',20.62],['over',21.1]];let i=0;while(i<5&&t>=L[i+1][1])i++;const[o,t0]=L[i],k=seg(t,t0,t0+.4);
  cam(540,945,1.03+.03*sin(seg(t,t0,t0+.25)*PI),()=>{room(t,{lamp:540,plant:1010});line([[120,470],[960,470]],16);line([[120,470],[120,GY]],14);line([[960,470],[960,GY]],14);

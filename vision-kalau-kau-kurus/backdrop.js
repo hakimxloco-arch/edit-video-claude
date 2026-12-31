@@ -1,10 +1,10 @@
-// Blue look: every neutral grey is remapped onto a blue ramp; pure white and ink black stay as they are.
-const RAMP=[[0,[10,14,24]],[.066,[17,17,17]],[.1,[22,33,58]],[.3,[47,84,130]],[.5,[92,143,192]],[.75,[158,199,234]],[.88,[196,223,245]],[.95,[224,240,252]],[1,[255,255,255]]];
+// Royal blue + white look: every colour is remapped by lightness onto one royal blue ramp; pure white stays white.
+const RAMP=[[0,[6,10,34]],[.066,[9,14,44]],[.1,[16,28,96]],[.3,[22,44,150]],[.5,[25,56,186]],[.65,[30,66,204]],[.75,[40,82,220]],[.8,[48,92,228]],[.85,[62,107,236]],[.935,[104,143,248]],[.945,[222,231,255]],[1,[255,255,255]]];
 const memo={};
 function blue(s){if(typeof s!=='string')return s;if(memo[s])return memo[s];let r,g,b,a=1,m;
   if(s[0]==='#'){const h=s.length===4?[...s.slice(1)].map(x=>x+x).join(''):s.slice(1);[r,g,b]=[0,2,4].map(i=>parseInt(h.substr(i,2),16))}else if(m=s.match(/^rgba?\(([^)]+)\)/)){[r,g,b,a=1]=m[1].split(',').map(Number)}else return s;
-  if(Math.max(r,g,b)-Math.min(r,g,b)>2)return s;
-  if(s.startsWith('rgba')&&r===0)return s.replace('0,0,0','24,84,150');
+  if(s.startsWith('rgba')&&r===255&&g===255&&a<.8)return `rgba(${a<.6?'150,178,255':'205,218,255'},${a})`;
+  if(s.startsWith('rgba')&&r===0)return s.replace('0,0,0','8,20,96');
   const L=(r+g+b)/765;let o=RAMP.at(-1)[1];for(let i=1;i<RAMP.length;i++)if(L<=RAMP[i][0]){const[p,x]=RAMP[i-1],[q,y]=RAMP[i],k=(L-p)/(q-p);o=x.map((v,j)=>Math.round(v+(y[j]-v)*k));break}
   const out=`rgba(${o},${a})`;if(Object.keys(memo).length<4000)memo[s]=out;return out}
 for(const k of['fillStyle','strokeStyle']){const d=Object.getOwnPropertyDescriptor(CanvasRenderingContext2D.prototype,k);Object.defineProperty(CanvasRenderingContext2D.prototype,k,{get:d.get,set(v){d.set.call(this,blue(v))},configurable:true})}

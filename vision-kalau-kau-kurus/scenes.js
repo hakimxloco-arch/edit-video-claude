@@ -10,7 +10,7 @@ const blink=t=>(t%2.7)>2.58;
 function rays(x,y,n,rot,col,R=1800){c.fillStyle=col;for(let i=0;i<n;i++){const a=rot+i*2*PI/n;c.beginPath();c.moveTo(x,y);c.lineTo(x+cos(a)*R,y+sin(a)*R);c.lineTo(x+cos(a+PI/n)*R,y+sin(a+PI/n)*R);c.fill()}}
 function poof(x,y,k,R=260,seed=1){if(k<=0||k>=1)return;for(let i=0;i<14;i++){const a=i/14*2*PI+rnd(i+seed),d=R*outC(k)*(.55+.5*rnd(i*3+seed)),r=(70+50*rnd(i+9))*(1-k)*1.2;ell(x+cos(a)*d,y+sin(a)*d*1.2,r,r,'#fff',INK,6)}
   for(let i=0;i<14;i++){const a=i/14*2*PI+rnd(i+seed),d=R*outC(k)*(.55+.5*rnd(i*3+seed)),r=(70+50*rnd(i+9))*(1-k)*1.2;ell(x+cos(a)*d,y+sin(a)*d*1.2,r-4,r-4,'#fff')}}
-function star(x,y,r,rot=0,f=INK){const p=[];for(let i=0;i<8;i++){const a=rot+i*PI/4,q=i%2?r*.28:r;p.push([x+cos(a)*q,y+sin(a)*q])}poly(p,f)}
+function star(x,y,r,rot=0,f='#fff'){const p=[];for(let i=0;i<8;i++){const a=rot+i*PI/4,q=i%2?r*.28:r;p.push([x+cos(a)*q,y+sin(a)*q])}if(r>4)poly(p,f,f==='#fff'?INK:null,5)}
 function sweat(x,y,t,n=4,s=1,dir=0){for(let i=0;i<n;i++){const k=(t*1.7+i/n)%1,a=-PI/2+(i-(n-1)/2)*.7+dir,d=60+110*k;const px=x+cos(a)*d*s,py=y+sin(a)*d*s+150*k*k*s,r=(13*(1-k)+3)*s;c.beginPath();c.moveTo(px,py-r*1.7);c.quadraticCurveTo(px+r*1.3,py+r*.4,px,py+r);c.quadraticCurveTo(px-r*1.3,py+r*.4,px,py-r*1.7);c.fillStyle='#fff';c.strokeStyle=INK;c.lineWidth=5*s;c.stroke();c.fill()}}
 const speed=(t,n=14,col='rgba(0,0,0,.25)',v=2600)=>{for(let i=0;i<n;i++){const y=230+rnd(i)*1080,x=1300-((t*v*(.7+.6*rnd(i+5))+rnd(i+9)*1700)%1700);line([[x,y],[x+160+170*rnd(i+3),y]],5,col)}};
 function dumb(x,y,s=1,r=0){grp(()=>{rr(-34,-6,68,12,4,'#fff',INK,5);for(const d of[-1,1]){rr(d*40-11,-27,22,54,7,DARK,INK,5);rr(d*58-8,-19,16,38,6,DARK,INK,5)}},x,y,s,r)}
@@ -24,7 +24,7 @@ function rack(x,y,n=3){for(const yy of[0,110,220]){for(let i=0;i<n;i++)dumb(x+75
 // ---- title ----
 function S0(t){BG();const[dx,dy]=shake(t,.5,.35,16);cam(540+dx,960+dy,1+.03*t,()=>{
   clouds(t,90,5);skyline();floorL();const L=[['VISION',330,250,-.1],['DI SEBALIK',540,130,.18],['KALAU KAU KURUS',705,130,.4]];
-  for(const[s,y,sz,t0]of L){const k=seg(t,t0,t0+.2);if(k>0)text(s,540,y,sz,INK,{st:'#fff',lw:26,s:lerp(2.4,1,back(k)),r:(1-k)*.12})}
+  for(const[s,y,sz,t0]of L){const k=seg(t,t0,t0+.2);if(k>0)text(s,540,y,sz,'#fff',{st:INK,lw:26,s:lerp(2.4,1,back(k)),r:(1-k)*.12})}
   const land=.35,y=t<land?lerp(-700,0,inC(seg(t,0,land))):0,imp=t>land?elas(seg(t,land,land+.8)):1;
   const b=sin(t*13)*max(0,1-seg(t,land,1.6));shadow(540,150);
   fig({x:540,y:GY+y,s:1.05,fat:1,sq:t>land?lerp(.62,1,imp):1.12,jig:b*16,...mix(P0(1,0,t),{...P0(1,0,t),hands:[[-150,-330],[P0(1,0).hands[1][0],-190]],el:[-1,-.6]},back(seg(t,1.1,1.35))),face:t<.55?'worry':t<1.1?'smile':'grin',ph:t*9,ly:t<1.1&&t>.6?-1:0,tilt:t>1.1?sin(t*14)*.05:0,
@@ -58,7 +58,7 @@ function S3a(t){BG();const wk=seg(t,14.6,16.0),x=lerp(-220,540,wk),pz=io(seg(t,1
   if(wk<1)for(let i=0;i<3;i++)ell(x-120-i*50,GY-8-i*8,18-4*i,14-3*i,'#fff','#999',4);
   shadow(x,140);const fr=wk>=1;
   fig({x,y:GY+30,s:1.62,mus:1,out:'gym',...(fr?(t<16.25?HIPS(0,1):{...DBI(0,1,.5+.5*sin(t*12))}):WALK(bob,0,1,1.05)),head:fr?[0,0]:[0,4*sin(bob*2)],face:fr?'smug':'proud',bw:sin(t*13)*4,hsw:sin(t*9)*8,tilt:fr?0:-.06});
-  if(see)for(const[a,b]of[[150,720],[880,690]])text('!',a,b-30-20*elas(seg(t,15.25,15.7)),110,INK,{s:elas(seg(t,15.2,15.6)),r:.08*sin(t*20)});
+  if(see)for(const[a,b]of[[150,720],[880,690]])text('!',a,b-30-20*elas(seg(t,15.25,15.7)),120,'#fff',{st:INK,lw:18,s:elas(seg(t,15.2,15.6)),r:.08*sin(t*20)});
   if(fr)for(let i=0;i<4;i++){const q=(t*1.3+i/4)%1;star([320,770,290,800][i],[560,540,900,860][i],34*sin(q*PI),t)}})}
 function burst(t){{// flashback: shirt bursts
   const bu=t>18.75;BG('#f1f1f1','#d9d9d9');const tr=seg(t,17.8,18.75);const sh=shake(t,18.75,.45,24);cam(540+sh[0]+(bu?0:sin(t*80)*7*tr),940+sh[1],1.06+.28*io(tr)-(bu?.18*outC(seg(t,18.75,18.9)):0),()=>{room(t,{win:[60,240,290,290],pic:[[800,270,200,170]],plant:60});shadow(540,180);
@@ -116,12 +116,12 @@ function S5(t){
 
 // ---- 6: final ----
 function S6(t){const pose=t>53.9,v=seg(t,53.9,54.0);
- if(!pose){BG('#101c38','#2f5288');cam(540+30*seg(t,51.7,53.9),960,1.02+.08*seg(t,51.7,53.9),()=>{const g=c.createRadialGradient(740,830,100,740,830,800);g.addColorStop(0,'rgba(255,255,255,.75)');g.addColorStop(1,'rgba(255,255,255,0)');c.fillStyle=g;c.fillRect(-300,-300,1800,2500);floorL(GY,INK,'rgba(12,26,56,.55)');
+ if(!pose){BG('#1b3570','#4a7fc0');cam(540+30*seg(t,51.7,53.9),960,1.02+.08*seg(t,51.7,53.9),()=>{const g=c.createRadialGradient(740,830,100,740,830,800);g.addColorStop(0,'rgba(255,255,255,.75)');g.addColorStop(1,'rgba(255,255,255,0)');c.fillStyle=g;c.fillRect(-300,-300,1800,2500);floorL(GY,INK,'rgba(12,26,56,.55)');
    const nod=sin(seg(t,52.3,52.8)*PI)*9,b=io(seg(t,52.75,53.1)),im=seg(t,53.1,53.3);
    mirror(760,830,232,430,()=>{const p=P0(1,0,t);p.hands=[p.hands[0],mix(p.hands[1],[168,-262],b)];fig({x:775,y:1215,s:1.33,dir:-1,fat:1,...p,el:[.6,lerp(-.6,-1,b)],fist:true,face:t<52.8?'soft':'grin',fx:20,lx:.8,head:[0,nod*.7],blink:t>52.2&&t<52.3})});
    shadow(300,150);const p=P0(0,1,t);p.hands=[p.hands[0],mix(p.hands[1],[163,-272],b)];fig({x:305,s:1.45,mus:1,out:'gym',...p,el:[1,lerp(-1,-1,b)],fist:true,face:'proud',fx:24,lx:.9,head:[0,nod],armsTop:true});
    if(im>0&&im<1)for(let i=0;i<8;i++){const a=i*PI/4;line([[550+cos(a)*(30+40*im),935+sin(a)*(30+40*im)],[550+cos(a)*(50+90*im),935+sin(a)*(50+90*im)]],9)}})}
- else{BG('#0b1530','#274a80');const s1=shake(t,53.92,.6,30),s2=shake(t,55.95,.3,16),s3=shake(t,56.2,.45,26),sh=[s1[0]+s2[0]+s3[0],s1[1]+s2[1]+s3[1]],z=lerp(1.35,1,outC(seg(t,53.9,54.25)))+.035*seg(t,54.25,58.9);
+ else{BG('#1b3570','#4a7fc0');const s1=shake(t,53.92,.6,30),s2=shake(t,55.95,.3,16),s3=shake(t,56.2,.45,26),sh=[s1[0]+s2[0]+s3[0],s1[1]+s2[1]+s3[1]],z=lerp(1.35,1,outC(seg(t,53.9,54.25)))+.035*seg(t,54.25,58.9);
   cam(540+sh[0],960+sh[1],z,()=>{rays(540,960,20,t*.14,'rgba(255,255,255,.09)');const g=c.createRadialGradient(540,960,100,540,960,820);g.addColorStop(0,'rgba(255,255,255,.55)');g.addColorStop(1,'rgba(255,255,255,0)');c.fillStyle=g;c.fillRect(-300,-300,1800,2500);
    floorL(GY,INK,'rgba(12,26,56,.55)');mirror(540,955,350,385,()=>{const f=.5;fig({x:540,y:1345,s:1.62,mus:1,out:'gym',back:true,alpha:.28,...DBI(0,1,.8)})},true);
    shadow(540,200);const fl=.5+.5*sin((t-53.9)*4.2);
