@@ -142,4 +142,4 @@ function trans(t){for(const[T,k]of CUTS){const d=k==='whip'?.13:k==='iris'?(T<2?
  const e=seg(t,59.2,59.5);if(e>0){c.fillStyle=`rgba(8,12,24,${e})`;c.fillRect(0,0,W,H)}}
 const SCENES=[[1.6,S0],[5.3,t=>S1(t+.7)],[8.1,aura],[11.5,t=>S3a(14.6+(t-8.1)*.75)],[14.7,glow],[17.9,skincare],[21.75,outfits],[26.55,wardrobe],[30.25,beach],[31.75,pool],[33.7,hideBelly],[36.9,breathe],[38.4,t=>runShot(t,0,1,'gym',true)],[40.75,sideStairs],[46.9,t=>S4(28.6+(t-40.75)*1.82)],[53.25,S5],[54.5,t=>S6(51.9+(t-53.25)*1.59)],[99,t=>S6(t-.6)]];
 let NOW=0;
-function draw(ctx,t){c=ctx;NOW=t;c.setTransform(1,0,0,1,0,0);c.globalAlpha=1;c.save();SCENES.find(s=>t<s[0])[1](t);c.restore();trans(t)}
+function draw(ctx,t){c=ctx;NOW=t;c.setTransform(1,0,0,1,0,0);c.globalAlpha=1;c.save();SCENES.find(s=>t<s[0])[1](t);c.restore();trans(t);if(location.hash.includes('cap'))caption(ctx,t)}

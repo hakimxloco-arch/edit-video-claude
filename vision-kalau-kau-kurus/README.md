@@ -3,6 +3,7 @@
 Video stickman 2D menegak (1080x1920, 30 fps, 59.5 s), dilukis sepenuhnya dengan kod.
 
 - `vision-di-sebalik-kalau-kau-kurus.mp4`: video siap
+- `...-caption.mp4`: versi dengan caption (`CAP=1 node render.js`, teks dalam `captions.js`)
 - `rig.js` watak, `backdrop.js` latar dan rona biru, `scenes*.js` babak, `timeline.json` masa suara
 - `audio.py`: muzik dan kesan bunyi (disintesis sendiri) + suara latar ElevenLabs
 
