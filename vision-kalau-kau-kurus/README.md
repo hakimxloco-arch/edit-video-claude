@@ -1,0 +1,13 @@
+# Vision Di Sebalik Kalau Kau Kurus
+
+Video stickman 2D menegak (1080x1920, 30 fps, 59.5 s), dilukis sepenuhnya dengan kod.
+
+- `vision-di-sebalik-kalau-kau-kurus.mp4`: video siap
+- `rig.js` watak, `backdrop.js` latar dan rona biru, `scenes*.js` babak, `timeline.json` masa suara
+- `audio.py`: muzik dan kesan bunyi (disintesis sendiri) + suara latar ElevenLabs
+
+Render semula (perlu ffmpeg, numpy, Playwright):
+
+    python3 audio.py && node render.js
+
+Buka `index.html` untuk pratonton tanpa bunyi.
