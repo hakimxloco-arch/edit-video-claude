@@ -1,0 +1,27 @@
+<script type="importmap">{"imports":{"three":"./node_modules/three/build/three.module.js","three/addons/":"./node_modules/three/examples/jsm/"}}</script>
+<script type="module">
+import * as T from 'three';import {RoomEnvironment} from 'three/addons/environments/RoomEnvironment.js';
+const R=new T.WebGLRenderer({alpha:true,antialias:true,preserveDrawingBuffer:true});R.toneMapping=T.ACESFilmicToneMapping;R.toneMappingExposure=1.05;R.setClearColor(0,0);
+const sc=new T.Scene();sc.environment=new T.PMREMGenerator(R).fromScene(new RoomEnvironment(),.02).texture;sc.environmentIntensity=.9;
+const L=(c,i,x,y,z)=>{const l=new T.DirectionalLight(c,i);l.position.set(x,y,z);sc.add(l)};L(0xffffff,3,2,5,5);L(0x9cc4ff,3.5,-5,3,-3);L(0xffffff,1.5,4,-1,3);
+// speckled rubber
+function cv(w,h,f){const c=document.createElement('canvas');c.width=w;c.height=h;f(c.getContext('2d'),w,h);const t=new T.CanvasTexture(c);t.anisotropy=8;return t}
+const noise=cv(512,512,(g,w,h)=>{const d=g.createImageData(w,h);let s=7;for(let i=0;i<d.data.length;i+=4){s=(s*16807)%2147483647;const v=118+s%20;d.data.set([v,v,v,255],i)}g.putImageData(d,0,0)});noise.wrapS=noise.wrapT=T.RepeatWrapping;
+const rub=new T.MeshStandardMaterial({color:0x111214,roughness:.7,metalness:.05,bumpMap:noise,bumpScale:.6});
+const plate=(b)=>cv(512,320,(g,w,h)=>{g.fillStyle=b?'#777':'#26272a';g.fillRect(0,0,w,h);g.strokeStyle=b?'#111':'#0d0d0f';g.lineWidth=9;g.strokeRect(26,26,w-52,h-52);g.fillStyle=b?'#fff':'#6d7178';g.font='bold 170px Liberation Sans';g.textAlign='center';g.textBaseline='middle';g.fillText('10KG',w/2,h/2+8)});
+const pt=plate(0);pt.colorSpace=T.SRGBColorSpace;const pm=new T.MeshStandardMaterial({map:pt,bumpMap:plate(1),bumpScale:5,roughness:.55});
+const chrome=new T.MeshStandardMaterial({color:0xdfe3e8,metalness:1,roughness:.13});
+const kn=cv(256,256,(g)=>{g.fillStyle='#888';g.fillRect(0,0,256,256);g.strokeStyle='#222';g.lineWidth=3;for(let i=-256;i<512;i+=12){g.beginPath();g.moveTo(i,0);g.lineTo(i+256,256);g.moveTo(i+256,0);g.lineTo(i,256);g.stroke()}});kn.wrapS=kn.wrapT=T.RepeatWrapping;kn.repeat.set(3,1);
+const knurl=new T.MeshStandardMaterial({color:0xb9bec5,metalness:1,roughness:.38,bumpMap:kn,bumpScale:3});
+const G=new T.Group();sc.add(G);
+function head(sx){const r=1,len=1.05,b=.16;const sh=new T.Shape();for(let i=0;i<6;i++){const a=i*Math.PI/3+0;const rr=r-b;i?sh.lineTo(rr*Math.cos(a),rr*Math.sin(a)):sh.moveTo(rr,0)}
+ const g=new T.ExtrudeGeometry(sh,{depth:len-2*b,bevelEnabled:true,bevelThickness:b,bevelSize:b,bevelSegments:3});g.translate(0,0,-(len-2*b)/2);const m=new T.Mesh(g,rub);m.rotation.y=Math.PI/2;m.position.x=sx*1.42;const H=new T.Group();H.add(m);
+ // flats sit at 30deg+60k about X; plates on each flat
+ const ap=(r-b)*Math.cos(Math.PI/6)+b;for(let k=0;k<6;k++){const p=new T.Mesh(new T.PlaneGeometry(.72,.45),pm);const h=new T.Group();p.position.z=ap+.004;h.add(p);h.rotation.x=(k+.5)*Math.PI/3;h.position.x=sx*1.42;H.add(h)}
+ const c=new T.Mesh(new T.CylinderGeometry(.33,.38,.16,48),rub);c.rotation.z=Math.PI/2;c.position.x=sx*.86;H.add(c);return H}
+G.add(head(-1),head(1));
+const prof=(a,b,f,n=40)=>{const p=[];for(let i=0;i<=n;i++){const x=a+(b-a)*i/n;p.push(new T.Vector2(f(x),x))}return p};
+const lathe=(a,b,f,m)=>{const o=new T.Mesh(new T.LatheGeometry(prof(a,b,f),64),m);o.rotation.z=Math.PI/2;G.add(o)};
+const rad=x=>.17+.075*Math.cos(x/.85*Math.PI/2)**.8;lathe(-.84,.84,rad,chrome);lathe(-.36,.36,x=>rad(x)+.012,knurl);for(const s of[-1,1])lathe(Math.min(s*.5,s*.6),Math.max(s*.5,s*.6),x=>rad(x)+.014,knurl);
+window.shot=(w,h,rx,ry,rz,camy,dist)=>{R.setSize(w,h);const c=new T.PerspectiveCamera(24,w/h,.1,100);c.position.set(0,camy,dist);c.lookAt(0,0,0);G.rotation.set(rx,ry,rz);G.children.forEach(c=>{});;R.render(sc,c);return R.domElement.toDataURL('image/png')};window.ok=1;
+</script>
