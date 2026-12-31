@@ -14,4 +14,4 @@ function caption(c,t){const k=CARDS.find(k=>t>=k.a&&t<k.b);if(!k)return;const Y=
   const p=back(seg(t,k.a,k.a+.13));c.translate(540,Y);c.scale(lerp(.8,1,p),lerp(.8,1,p));let x=-w/2;const on=k.w.findLastIndex(q=>t>=q[1]);
   // spoken word: royal blue on a white plate; the rest: white with a dark outline
   const x0=x;for(const pass of[0,1,2]){x=x0;k.w.forEach(([s],i)=>{const m=c.measureText(s).width,X=x+m/2,A=i===on;x+=m+G;if(pass===0&&!A){c.lineWidth=24;c.strokeStyle='#111';c.strokeText(s,X,0)}
-    if(pass===1&&A)rr(X-m/2-14,-z*.66,m+28,z*1.3,16,'#fff',INK,7);if(pass===2){c.fillStyle=A?'#777':'#fff';c.fillText(s,X,0)}})}c.restore()}
+    if(pass===1&&A)rr(X-m/2-14,-z*.66,m+28,z*1.3,16,'#fff',INK,7);if(pass===2){c.fillStyle=A?FX('#e5322d','#777'):'#fff';c.fillText(s,X,0)}})}c.restore()}
