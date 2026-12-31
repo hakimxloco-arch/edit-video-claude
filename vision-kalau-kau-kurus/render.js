@@ -8,4 +8,4 @@ async function part(i){const a=Math.floor(total*i/K),b=Math.floor(total*(i+1)/K)
   for(const s of fr)if(!ff.stdin.write(Buffer.from(s,'base64')))await new Promise(r=>ff.stdin.once('drain',r))}
  ff.stdin.end();await new Promise((r,j)=>ff.on('close',c=>c?j(c):r()));await br.close()}
 (async()=>{await Promise.all([...Array(K).keys()].map(part));fs.writeFileSync(B+'/l.txt',[...Array(K).keys()].map(i=>`file 'p${i}.mp4'`).join('\n'));
- execFileSync('ffmpeg',['-v','error','-y','-f','concat','-i',B+'/l.txt','-i',B+'/mix.wav','-c:v','copy','-af','loudnorm=I=-14:TP=-1.2:LRA=11','-ar','48000','-ac','2','-c:a','aac','-b:a','192k','-shortest','-movflags','+faststart',__dirname+'/vision-di-sebalik-kalau-kau-kurus'+(process.env.CAP?'-caption':'')+'.mp4'],{stdio:'inherit'})})()
+ execFileSync('ffmpeg',['-v','error','-y','-f','concat','-i',B+'/l.txt','-i',B+'/mix.wav','-c:v','copy','-af','loudnorm=I=-14:TP=-1.2:LRA=11','-ar','48000','-ac','2','-c:a','aac','-b:a','192k','-shortest','-movflags','+faststart',__dirname+'/vision-di-sebalik-kalau-kau-kurus'+(process.env.CAP?'-subtitle':'')+'.mp4'],{stdio:'inherit'})})()

@@ -10,6 +10,8 @@ Tapi@41.04 sebenarnya,@41.4| kurus@42.58 bukan@42.88 semata-mata@43.2| tentang@4
 Jadi@50.28 jangan@50.5 kejar@50.84 badan@51.15| semata-mata@51.5| nak@52.24 orang@52.38 puji.@52.52||53.2 Kejar@53.36 versi@53.84 diri@54.12 kau@54.3| yang@54.56 lebih@54.7 sihat@55.06| dan@55.44 lebih@55.68 baik!@56||56.42`;
 const CARDS=[];{let cur=[];for(const m of CAP_SRC.matchAll(/([^\s@|]+)@([\d.]+)|\|\|([\d.]+)|(\|)/g)){if(m[1])cur.push([m[1].toUpperCase(),+m[2]]);else{CARDS.push({w:cur,a:cur[0][1],b:m[3]?+m[3]:null});cur=[]}}CARDS.forEach((k,i)=>{if(k.b==null)k.b=CARDS[i+1].a})}
 function caption(c,t){const k=CARDS.find(k=>t>=k.a&&t<k.b);if(!k)return;const Y=t>=52.1&&t<53.25?1262:1522,MAX=900;c.save();c.setTransform(1,0,0,1,0,0);c.globalAlpha=1;c.textBaseline='middle';c.textAlign='center';c.lineJoin='round';
-  let z=92;c.font=z+'px Anton';const G=24,wid=()=>k.w.reduce((s,w)=>s+c.measureText(w[0]).width,0)+G*(k.w.length-1);let w=wid();if(w>MAX){z*=MAX/w;c.font=z+'px Anton';w=wid()}
+  let z=98;c.font=z+'px Anton';const G=30,wid=()=>k.w.reduce((s,w)=>s+c.measureText(w[0]).width,0)+G*(k.w.length-1);let w=wid();if(w>MAX){z*=MAX/w;c.font=z+'px Anton';w=wid()}
   const p=back(seg(t,k.a,k.a+.13));c.translate(540,Y);c.scale(lerp(.8,1,p),lerp(.8,1,p));let x=-w/2;const on=k.w.findLastIndex(q=>t>=q[1]);
-  const x0=x;for(const pass of[0,1]){x=x0;k.w.forEach(([s],i)=>{const m=c.measureText(s).width,X=x+m/2,y=i===on?-7:0;x+=m+G;if(!pass){c.lineWidth=24;c.strokeStyle='#111';c.strokeText(s,X,y)}else{c.fillStyle=i===on?'#7cc8ff':'#fff';c.fillText(s,X,y)}})}c.restore()}
+  // spoken word: royal blue on a white plate; the rest: white with a dark outline
+  const x0=x;for(const pass of[0,1,2]){x=x0;k.w.forEach(([s],i)=>{const m=c.measureText(s).width,X=x+m/2,A=i===on;x+=m+G;if(pass===0&&!A){c.lineWidth=24;c.strokeStyle='#111';c.strokeText(s,X,0)}
+    if(pass===1&&A)rr(X-m/2-14,-z*.66,m+28,z*1.3,16,'#fff',INK,7);if(pass===2){c.fillStyle=A?'#777':'#fff';c.fillText(s,X,0)}})}c.restore()}
