@@ -6,6 +6,11 @@ import cairo, math, random, subprocess, sys, tempfile, os
 from multiprocessing import Pool
 W, H, FPS, DUR = 1080, 1920, 30, 20.0
 T0, BP = 0.355, 0.4877                       # beat pertama & tempoh satu beat
+RED=(1,.36,.38); ORG=(1,.62,.25); YEL=(1,.84,.27); GRN=(.3,.82,.55); BLU=(.27,.56,1); PUR=(.58,.4,.95)
+RAIN=(RED,ORG,YEL,GRN,BLU,PUR)
+THEME=[((.36,.84,.84),(.72,.95,.86),(1,.78,.36)),((1,.66,.36),(1,.88,.5),(.55,.42,.9)),   # dinding atas, bawah, lantai
+       ((.38,.66,1),(.68,.9,1),(.36,.8,.56)),((.66,.5,.98),(1,.72,.86),(.25,.74,.8))]
+def mix(a,b,f): return tuple(x+(y-x)*f for x,y in zip(a,b))
 def B(n): return T0 + BP*n
 INK=(.1,.1,.12); PAPER=(.965,.95,.915); SKIN=(1,1,.985); PINK=(1,.45,.68); LP=(1,.83,.9)
 GREY=(.84,.83,.8); SH=(.2,.21,.27); LILAC=(.76,.66,.98); SKY=(.55,.82,.98)
@@ -89,8 +94,10 @@ def hero(g,t,x,hipy,hands,feet,look=(0,0),strain=0,flex=(0,0),elbow=(1,-1),bob=0
     for i,sd in enumerate((-1,1)):            # kaki
         h=(x+sd*48,hipy+10); f=feet[i]; k=ik(h,(f[0],f[1]-20),215,205,-sd)
         g.limb(k,(f[0],f[1]-20),27,42,17,-sd,.35); g.limb(h,k,46,60,30,-sd,.4)
-        g.poly([(f[0]-26*(1 if sd>0 else 2.4),f[1]),(f[0]-18,f[1]-36),(f[0]+18,f[1]-36),(f[0]+26*(1 if sd<0 else 2.4),f[1])],PINK)
-    g.poly([(x-84,hipy-34),(x+84,hipy-34),(x+112,hipy+70),(x+14,hipy+80),(x,hipy+46),(x-14,hipy+80),(x-112,hipy+70)],SH)
+        g.poly([(f[0]-26*(1 if sd>0 else 2.4),f[1]),(f[0]-18,f[1]-36),(f[0]+18,f[1]-36),(f[0]+26*(1 if sd<0 else 2.4),f[1])],RED)
+    g.poly([(x-84,hipy-34),(x+84,hipy-34),(x+112,hipy+70),(x+14,hipy+80),(x,hipy+46),(x-14,hipy+80),(x-112,hipy+70)],BLU)
+    for sd in(-1,1): g.line([(x+sd*78,hipy-20),(x+sd*100,hipy+62)],YEL,9)
+    g.line([(x-84,hipy-32),(x+84,hipy-32)],lw=12)
     g.poly([(sx0-50,sy-62),(sx0+50,sy-62),(sx0+125,sy-12),(sx0-125,sy-12)],SKIN)   # trap
     c=g.c; c.new_path(); c.move_to(sx0-165,sy-8); c.curve_to(sx0-60,sy-34,sx0+60,sy-34,sx0+165,sy-8)
     c.curve_to(sx0+190,sy+130,x+100,sy+210,x+80,hipy-30); c.line_to(x-80,hipy-30)
@@ -118,30 +125,44 @@ def hero(g,t,x,hipy,hands,feet,look=(0,0),strain=0,flex=(0,0),elbow=(1,-1),bob=0
     if not arms_first: front(); arms()
     for ha in out: g.circ(*ha,33,SKIN); [g.line([(ha[0]+q,ha[1]-16),(ha[0]+q,ha[1]+8)],lw=5) for q in(-11,1,13)]
     return out
-def plates(g,x,y,sd,scale=1,cols=(PINK,SH,LILAC)):
+def plates(g,x,y,sd,scale=1,cols=(RED,YEL,BLU)):
     for i,(h,cl) in enumerate(zip((190,160,120),cols)): g.rr(x+sd*(i*42)-19,y-h*scale,38,2*h*scale,14,cl)
-def barbell(g,x,y,half=470,sc=1,cols=(PINK,SH,LILAC)):
+def barbell(g,x,y,half=470,sc=1,cols=(RED,YEL,BLU)):
     g.line([(x-half,y),(x+half,y)],lw=22); g.line([(x-half,y),(x+half,y)],(.75,.76,.8),9)
     for sd in(-1,1): plates(g,x+sd*(half-130),y,sd,sc,cols)
 def dumbbell(g,p):
     x,y=p; g.line([(x-70,y),(x+70,y)],lw=22)
-    for sd in(-1,1): g.rr(x+sd*72-22,y-58,44,116,14,SH); g.rr(x+sd*108-14,y-40,28,80,10,PINK)
+    for sd in(-1,1): g.rr(x+sd*72-22,y-58,44,116,14,PUR); g.rr(x+sd*108-14,y-40,28,80,10,YEL)
 def gym(g,floor=1560):
-    c=g.c; c.set_source_rgb(*PAPER); c.paint(); g.r=random.Random(5)
-    g.rr(90,420,400,560,10,(.89,.94,.95),GREY,8); g.line([(150,900),(400,520)],(1,1,1),16); g.line([(220,930),(440,600)],(1,1,1),10)
-    g.rr(610,470,380,170,12,(.99,.98,.95),GREY,8); g.text(800,545,"NO PAIN",58,(.7,.69,.66)); g.text(800,610,"NO GAIN",58,(.7,.69,.66))
-    for yy in(1130,1290):
-        g.line([(600,yy),(1080,yy)],GREY,12)
-        for i in range(4): g.rr(620+i*118,yy-62,26,56,8,GREY,None); g.rr(686+i*118,yy-62,26,56,8,GREY,None); g.line([(640+i*118,yy-34),(700+i*118,yy-34)],GREY,10)
-    c.rectangle(0,floor,W,H-floor); c.set_source_rgb(.88,.86,.82); c.fill(); g.line([(0,floor),(W,floor)],lw=8)
-    g.r=random.Random(int(g.t*8)+1)
+    c=g.c; t=g.t; top,low,flo=THEME[0 if t<B(8) else 1 if t<B(16) else 2 if t<B(24) else 3]
+    gr=cairo.LinearGradient(0,0,0,floor); gr.add_color_stop_rgb(0,*top); gr.add_color_stop_rgb(1,*low); c.set_source(gr); c.paint(); g.r=random.Random(5)
+    for i in range(-3,10):                    # jalur serong pada dinding
+        x=i*200; c.move_to(x,0); c.line_to(x+90,0); c.line_to(x+90-420,floor); c.line_to(x-420,floor); c.close_path(); c.set_source_rgba(1,1,1,.13); c.fill()
+    n=int(beat(t)+.02)
+    for i in range(10):                       # lampu lip-lap ikut beat
+        q=RAIN[(i+n)%6]; x=54+i*108; yy=46+26*math.sin((i+.5)*math.pi/2.5)**2; r=19+7*pulse(t)
+        c.set_source_rgba(*q,.35); c.arc(x,yy,r*1.9,0,7); c.fill(); g.circ(x,yy,r,q,lw=5)
+    g.rr(90,420,400,560,16,(.8,.95,1),(1,1,1),16); g.line([(150,900),(400,520)],(1,1,1),16); g.line([(220,930),(440,600)],(1,1,1),10)
+    g.rr(610,470,380,170,18,YEL,(1,1,1),14); g.text(800,545,"NO PAIN",58,RED); g.text(800,610,"NO GAIN",58,BLU)
+    for w,yy in enumerate((1130,1290)):
+        g.line([(600,yy),(1080,yy)],(1,1,1),14)
+        for i in range(4):
+            q=mix(RAIN[(i+w*3)%6],(1,1,1),.15)
+            g.line([(640+i*118,yy-34),(700+i*118,yy-34)],(1,1,1),10)
+            for xx in(620,686): g.rr(xx+i*118,yy-62,26,56,8,q,None)
+    c.rectangle(0,floor,W,H-floor); c.set_source_rgb(*flo); c.fill()
+    for i in range(-4,5):                     # petak lantai
+        if i%2: continue
+        c.move_to(540+i*150,floor); c.line_to(540+(i+1)*150,floor); c.line_to(540+(i+1)*260,H); c.line_to(540+i*260,H); c.close_path(); c.set_source_rgba(1,1,1,.2); c.fill()
+    g.line([(0,floor),(W,floor)],lw=8)
+    g.r=random.Random(int(t*8)+1)
 def emit(g,t,x,y,seed=1,n=8,spread=260,rise=430,size=34):
     for i in range(n):
         r=random.Random(seed*99+i); f=(t*.42+i/n)%1; sd=-1 if i%2 else 1
         px=x+sd*(120+spread*f*r.uniform(.5,1.1))+22*math.sin(t*4+i); py=y-rise*f*r.uniform(.8,1.1); s=size*min(1,f*6,(1-f)*5)
         if s<2: continue
-        if i%3==0: g.note(px,py,s,LILAC)
-        else: g.heart(px,py,s,PINK,.3*math.sin(t*3+i))
+        if i%3==0: g.note(px,py,s,INK)
+        else: g.heart(px,py,s,(PINK,RED,YEL,GRN,PUR)[i%5],.3*math.sin(t*3+i))
 def girl(g,x,y,s,t,ph,col):                   # stick girl menari comel
     c=g.c; c.save(); c.translate(x,y); c.scale(s,s); b=beat(t); w=math.sin(math.pi*b); hp=abs(math.cos(math.pi*b))*16
     sway=w*26; y0=-hp
@@ -183,8 +204,9 @@ def s_squat(g,t):
     emit(g,t,540,hb-150,3,8)
 def s_face(g,t,t0):
     c=g.c; c.set_source_rgb(*LP); c.paint(); c.save(); c.translate(540,960); c.rotate(t*.18)
-    for i in range(12): c.move_to(0,0); c.arc(0,0,1500,i*math.pi/6,i*math.pi/6+math.pi/12); c.close_path()
-    c.set_source_rgb(1,.9,.945); c.fill(); c.restore()
+    for i in range(12):
+        c.move_to(0,0); c.arc(0,0,1500,i*math.pi/6,(i+1)*math.pi/6+.01); c.close_path(); c.set_source_rgb(*mix(RAIN[(i+int(beat(t)+.02))%6],(1,1,1),.22)); c.fill()
+    c.restore()
     k=1+.1*ss((t-t0)/2); zoom(g,k); n=12*pulse(t)
     g.poly([(540-190,1230),(730,1230),(1180,1560),(1180,2100),(-100,2100),(-100,1560)],SKIN,lw=20)
     c.move_to(350,1260); c.curve_to(390,1400,450,1470,520,1500); g.paint(None,INK,12); c.move_to(730,1260); c.curve_to(690,1400,630,1470,560,1500); g.paint(None,INK,12)
@@ -202,25 +224,25 @@ def s_pull(g,t,t0):
         blobs=[(-300,0,150),(300,0,150),(-150,-110,160),(150,-110,160),(0,-130,150),(-150,90,150),(150,90,150),(0,100,150)]
         for bx,by,r in blobs: g.circ(bx,by,r,LP,lw=18)
         for bx,by,r in blobs: g.circ(bx,by,r-4,LP,None)
-        for i,q in enumerate((LILAC,PINK,SKY)): girl(g,(i-1)*230,175 if i==1 else 150,1.0,t,0,q)
+        for i,q in enumerate((YEL,PINK,GRN)): girl(g,(i-1)*230,175 if i==1 else 150,1.0,t,0,q)
         c.restore()
 def s_stage(g,t,t0):
-    c=g.c; fl=int(beat(t)+.02)%2; gr=cairo.LinearGradient(0,0,0,H); gr.add_color_stop_rgb(0,1,.62,.8); gr.add_color_stop_rgb(1,.86,.78,1); c.set_source(gr); c.paint()
+    c=g.c; fl=int(beat(t)+.02)%2; gr=cairo.LinearGradient(0,0,0,H); gr.add_color_stop_rgb(0,.5,.3,.95); gr.add_color_stop_rgb(.45,1,.45,.72); gr.add_color_stop_rgb(1,1,.8,.45); c.set_source(gr); c.paint()
     for i in range(5):
-        a=.28*math.sin(t*1.6+i*1.3); x=108+i*216; c.move_to(x,-20); c.line_to(x+math.sin(a-.13)*1900,1700); c.line_to(x+math.sin(a+.13)*1900,1700); c.close_path(); c.set_source_rgba(1,1,1,.24); c.fill()
+        a=.28*math.sin(t*1.6+i*1.3); x=108+i*216; c.move_to(x,-20); c.line_to(x+math.sin(a-.13)*1900,1700); c.line_to(x+math.sin(a+.13)*1900,1700); c.close_path(); c.set_source_rgba(*mix(RAIN[(i+int(beat(t)+.02))%6],(1,1,1),.35),.42); c.fill()
     for r in range(4):
         for i in range(-6,7):
             f=lambda q:1540+380*(q/4)**1.5; sp=lambda q:110+75*q; c.move_to(540+i*sp(r),f(r)); c.line_to(540+(i+1)*sp(r),f(r)); c.line_to(540+(i+1)*sp(r+1),f(r+1)); c.line_to(540+i*sp(r+1),f(r+1)); c.close_path()
-            c.set_source_rgb(*((1,.97,.99) if (i+r+fl)%2 else (.97,.55,.76))); c.fill()
+            c.set_source_rgb(*((1,.97,.99) if (i+r+fl)%2 else mix(RAIN[(i+r*2+int(beat(t)+.02))%6],(1,1,1),.12))); c.fill()
     g.line([(0,1540),(W,1540)],lw=8); c.save(); zoom(g,1+.025*pulse(t),540,1500)
-    for i,(x,q) in enumerate(((120,LILAC),(960,SKY),(290,SKY),(790,LILAC))): girl(g,x,1590 if i>1 else 1690,1.35 if i>1 else 1.6,t,0,q)
+    for i,(x,q) in enumerate(((120,GRN),(960,ORG),(290,YEL),(790,SKY))): girl(g,x,1590 if i>1 else 1690,1.35 if i>1 else 1.6,t,0,q)
     a=rep(t,2); by=-70-245*a; hip=1160
-    barbell(g,540,hip-330+by,500,1,(PINK,LILAC,SKY))
+    barbell(g,540,hip-330+by,500,1,(YEL,GRN,BLU))
     hero(g,t,540,hip,[(-265,by),(265,by)],[(430,1620),(650,1620)],strain=1-a,flex=(.35,.35),elbow=(-1,1),bob=4*pulse(t)) 
     c.restore()
     for i in range(34):
         r=random.Random(i); y=(r.random()*H+t*r.uniform(160,330))%(H+100)-50; x=r.random()*W+30*math.sin(t*2+i)
-        if i%3: g.heart(x,y,r.uniform(14,30),(PINK,(1,1,1),LILAC)[i%3],math.sin(t*3+i)*.5)
+        if i%3: g.heart(x,y,r.uniform(14,30),(RAIN+((1,1,1),))[i%7],math.sin(t*3+i)*.5)
         else: q=r.uniform(12,24)*(.6+.4*math.sin(t*9+i)); g.poly([(x,y-q),(x+q*.25,y-q*.25),(x+q,y),(x+q*.25,y+q*.25),(x,y+q),(x-q*.25,y+q*.25),(x-q,y),(x-q*.25,y-q*.25)],(1,.95,.55),None)
 def bubble(g,t,t0,x,y,w,h,tail,tx,size):
     k=pop(t,t0,.2)
@@ -239,10 +261,11 @@ def s_end(g,t,t0):
     g.line([(fx,1290),(fx,1050)],lw=13)
     ah=[(fx+95,1120),(fx+150,1030)] if .9<u<2 else [(fx+45,1170),(fx+55,1270)]
     g.line([(fx,1075)]+ah,lw=13); g.line([(fx,1075),(fx-45,1170),(fx-40,1270)],lw=13)
-    g.circ(fx,975,78,SKIN)
-    for d in(-5,40): g.circ(fx+d,960,8 if u<2.1 else 11,INK,None)
-    if u<2.1: g.line([(fx,1010),(fx+36,1008)],lw=7)
-    else: g.circ(fx+18,1012,11,INK,None); g.line([(fx-18,925),(fx+4,918)],lw=7); g.line([(fx+32,918),(fx+54,925)],lw=7)
+    g.poly([(fx-30,1066),(fx+30,1066),(fx+36,1215),(fx-36,1215)],ORG)
+    g.circ(fx,975,78,SKIN); g.c.arc(fx,968,80,math.pi,0); g.c.close_path(); g.paint(GRN); g.rr(fx+30,948,100,20,9,GRN)
+    for d in(-5,40): g.circ(fx+d,990,8 if u<2.1 else 11,INK,None)
+    if u<2.1: g.line([(fx,1026),(fx+36,1024)],lw=7)
+    else: g.circ(fx+18,1028,11,INK,None)
     if u<2.0: bubble(g,t,t0+.75,285,690,500,150,(fx+40,870),"Bro dengar lagu apa?",60)
     if u>2.85:                                # kantoi
         k=pop(u,2.85,.35); emit(g,t,hx,660,9,8,230,420,40); g.heart(hx+215,640,70*k*(1+.12*pulse(t)),PINK,.2)
