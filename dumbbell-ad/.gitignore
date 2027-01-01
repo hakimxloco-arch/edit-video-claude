@@ -1,1 +1,3 @@
 build/
+# Aptos is a Microsoft font (not redistributable): get Aptos-Display-Bold.ttf from microsoft.com/download id=106087
+assets/Aptos*.ttf

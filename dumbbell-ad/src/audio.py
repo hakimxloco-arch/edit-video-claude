@@ -42,7 +42,18 @@ def smash():t=T(.9);return thud_pad(t)+filt(noi(t),300,5000)*env(t,.002,.16)*1.3
 def thud_pad(t):x=np.zeros(len(t));h=thud();x[:len(h)]=h;return x
 def bass():t=T(.8);return swp(t,90,38)*env(t,.005,.3)
 def snore():t=T(1.3);return filt(noi(t),90,420)*np.sin(np.pi*np.minimum(1,t/1.3))**2*(.5+.5*np.sign(np.sin(2*np.pi*27*t)))*2
-F=dict(whoosh=whoosh,thud=thud,pop=pop,boing=boing,ding=ding,tada=tada,crunch=crunch,alarm=alarm,cash=cash,sad=sad,rocket=rocket,space=space,riser=riser,sparkle=sparkle,fancy=fancy,buzzer=buzzer,scratch=scratch,cricket=cricket,smash=smash,bass=bass,snore=snore,
+def step():t=T(.12);return swp(t,190,70)*env(t,.002,.03)+filt(noi(t),800,4000)*env(t,.001,.015)*.5
+def powerdown():t=T(.75);return sum(swp(t,520*m,70*m,.7)/m for m in(1,2,3))*np.minimum(1,(.75-t)/.1)*.3
+def slide():t=T(.55);return swp(t,350,1300)*np.minimum(1,t/.03)*np.minimum(1,(.55-t)/.05)*.4
+def bell3():return seq(*[(i*.17,bell(T(.9),880,.5)*.6+bell(T(.9),1245,.3)*.3) for i in range(3)])
+def cheer():t=T(1.2);return sum(filt(noi(t),f,f*1.5)*(.6+.4*np.sin(2*np.pi*(5+i)*t+i)) for i,f in enumerate((500,900,1600)))*np.minimum(1,t/.15)*np.exp(-t/.5)*.6
+def clank():t=T(.5);return sum(np.sin(2*np.pi*f*t)*np.exp(-t/d)*a for f,d,a in((820,.12,.4),(1370,.16,.35),(2210,.1,.3),(3470,.06,.25)))+filt(noi(t),1500,8000)*env(t,.001,.01)
+def tick():t=T(.05);return filt(noi(t),1800,6000)*env(t,.001,.006)*1.4
+def note(i):t=T(.45);f=(392,494,587,784)[i];return seq((0,bell(t,f,.35)*.55),(0,step()*.8))
+def press():return seq((0,step()*1.2),(.02,pop()),(.08,bell(T(.5),1568,.3)*.5))
+def levelup():return seq(*[(i*.07,sum(np.sin(2*np.pi*f*m*T(.3))/m for m in(1,3,5))*np.exp(-T(.3)/.12)*.35) for i,f in enumerate((392,523,659,784,1047,1319))])
+def fire():t=T(1.1);return (filt(noi(t),80,900)*1.3+filt(noi(t),1500,6000)*(rg.random(len(t))>.995)*6)*np.minimum(1,t/.06)*np.exp(-t/.45)
+F=dict(step=step,powerdown=powerdown,slide=slide,bell=bell3,cheer=cheer,clank=clank,tick=tick,note0=lambda:note(0),note1=lambda:note(1),note2=lambda:note(2),note3=lambda:note(3),press=press,levelup=levelup,fire=fire,whoosh=whoosh,thud=thud,pop=pop,boing=boing,ding=ding,tada=tada,crunch=crunch,alarm=alarm,cash=cash,sad=sad,rocket=rocket,space=space,riser=riser,sparkle=sparkle,fancy=fancy,buzzer=buzzer,scratch=scratch,cricket=cricket,smash=smash,bass=bass,snore=snore,
  zoom=lambda:whoosh(.6),fall=lambda:(lambda t:swp(t,1500,350)*np.minimum(1,t/.02)*.45)(T(.3)),inflate=lambda:(lambda t:swp(t,180,620)*np.minimum(1,t/.05)*np.minimum(1,(1.3-t)/.05)*(.6+.4*np.sin(2*np.pi*9*t))*.3)(T(1.3)),
  stretch=lambda:(lambda t:swp(t,260,540)*(.5+.5*np.sign(np.sin(2*np.pi*38*t)))*np.hanning(len(t))*.5)(T(.6)),flop=lambda:np.concatenate([thud()*.7]),glass=lambda:seq(*[(i*.02,bell(T(.3),2500+700*rg.random()*i,.1)*.25) for i in range(6)]))
 fxb=np.zeros(n)
@@ -53,7 +64,7 @@ for e in json.load(open(R+'/build/fx.json')):
 v=sosfilt(butter(2,85,'high',fs=SR,output='sos'),vo.astype(float));rms=np.sqrt(sosfiltfilt(butter(1,12,fs=SR,output='sos'),v**2).clip(1e-9))
 v*=np.minimum(1,(rms/.12))**-.35*1.0;v/=np.abs(v).max()
 talk=sosfiltfilt(butter(1,4,fs=SR,output='sos'),(rms>.02).astype(float)).clip(0,1)
-mix=np.tanh(v*1.25)*.86+fxb*(.34-.17*talk)
+mix=np.tanh(v*1.25)*.86+fxb*(.48-.26*talk)
 mu=next((f for f in(R+'/audio/music.'+x for x in('mp3','m4a','wav','mp4')) if os.path.exists(f)),None)
 if mu:
     m=np.frombuffer(subprocess.run(['ffmpeg','-v','error','-stream_loop','-1','-i',mu,'-t',str(n/SR),'-ar',str(SR),'-ac','1','-f','f32le','-'],capture_output=True,check=True).stdout,np.float32).astype(float)
@@ -61,4 +72,4 @@ if mu:
     m*=10**((-13-8*talk)/20)   # ~21 dB under the voice while talking, 13 dB under in the gaps
     m[-int(.8*SR):]*=np.linspace(1,0,int(.8*SR));mix+=m
 mix*=.95/max(.95,np.abs(mix).max());wavfile.write(R+'/build/mix.wav',SR,mix.astype(np.float32));print('music:',mu)
-vr=np.sqrt((v[talk>.5]**2).mean())*1;fr=np.sqrt(((fxb*(.34-.17*talk))[talk>.5]**2).mean());print('voice over sfx dB',20*np.log10(vr/fr))
+vr=np.sqrt((v[talk>.5]**2).mean())*1;fr=np.sqrt(((fxb*(.48-.26*talk))[talk>.5]**2).mean());print('voice over sfx dB',20*np.log10(vr/fr))
