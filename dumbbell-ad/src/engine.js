@@ -126,7 +126,7 @@ function man(x, y, s, o = {}, t = 0) {
   const br = (x) => x; // proportions stay cartoon-simple
   at(x, y, s, o.rot || 0, () => {
     if (sh) { g.fillStyle = 'rgba(0,0,0,.25)'; g.beginPath(); g.ellipse((fL[0] + fR[0]) / 2, 8, 130 + 30 * mus, 18, 0, 0, 7); g.fill(); }
-    const hiC = k => hl[k] ? `rgba(226,50,43,${hl[k]})` : null;
+    const hiC = k => hl[k] ? `rgba(${o.hc || '28,140,255'},${hl[k]})` : null;
     // legs
     const tr = 27 + 15 * mus + 8 * belly, cr = 20 + 8 * mus;
     [[fL, -36, kL, -1], [fR, 36, kR, 1]].forEach(([f, hx, d, sd]) => {
@@ -148,6 +148,7 @@ function man(x, y, s, o = {}, t = 0) {
       if (sleeve) limb([[S, m, r1 + 7, r1 + 5]], o.topC || (top === 'office' ? '#fff' : BLUE));
       if (mus > .5) shp(null, () => { const q = Math.atan2(e[1] - S[1], e[0] - S[0]) + PI / 2; g.arc(m[0], m[1], 24 + 12 * mus, q - .5, q + .5); }, 4, '#8b93a0');
       if (band) limb([[[lerp(e[0], w[0], .72), lerp(e[1], w[1], .72)], [lerp(e[0], w[0], .88), lerp(e[1], w[1], .88)], r2 + 2, r2 + 1]], '#191b20');
+      const pt = sd < 0 ? o.ptL : o.ptR; if (pt !== undefined) limb([[w, [w[0] + 58 * cos(pt), w[1] + 58 * sin(pt)], 11, 9]]);
       if (hold) db(w[0], w[1], hold.w || 250, hold.r || 0, { glow: 10 });
       shp('#fff', () => circ(w[0], w[1], 25 + 3 * mus)); shp(null, () => { g.arc(w[0], w[1] + 2, 11, -.9, .9); }, 5);
     };
@@ -159,11 +160,12 @@ function man(x, y, s, o = {}, t = 0) {
     if (top === 'singlet' || top === 'tee') { g.fillStyle = o.topC || BLUE; const by = top === 'tee' ? lerp(20, -72, belly * (o.short === undefined ? 1 : o.short)) : 20; g.fillRect(-300, -T - 20, 600, T + 20 + by); if (top === 'tee') { g.fillStyle = YEL; for (let q = -T + 40; q < by - 6; q += 30) g.fillRect(-300, q, 600, 11); } else o.boltk = 1; shp(null, () => { g.moveTo(-300, by); g.quadraticCurveTo(0, by + 16 * belly, 300, by); }, 7); g.fillStyle = '#fff'; if (top === 'singlet') { shp('#fff', () => { g.ellipse(0, -T, 36, 44, 0, 0, 7); }, 7); shp('#fff', () => { g.ellipse(-sw - 12, -T + 60, 40, 62, 0, 0, 7); }, 7); shp('#fff', () => { g.ellipse(sw + 12, -T + 60, 40, 62, 0, 0, 7); }, 7); } }
     if (top === 'office') { shp(null, () => { g.moveTo(0, -T); g.lineTo(0, 10); }, 4, '#9aa3b2'); shp(BLUE, () => poly([[-13, -T], [13, -T], [8, -T + 26], [22, -96], [0, -70], [-22, -96], [-8, -T + 26], [-13, -T]]), 6); }
     if (top === 'none' || hl.dada) {
-      if (hl.dada) { g.fillStyle = hiC('dada'); g.beginPath(); g.ellipse(-sw * .42, -T + 74, sw * .42, 34, 0, 0, 7); g.ellipse(sw * .42, -T + 74, sw * .42, 34, 0, 0, 7); g.fill(); }
+      if (hl.dada) { g.fillStyle = `rgba(150,235,255,${hl.dada})`; g.beginPath(); g.ellipse(-sw * .42, -T + 74, sw * .42, 34, 0, 0, 7); g.ellipse(sw * .42, -T + 74, sw * .42, 34, 0, 0, 7); g.fill(); }
       const c = '#5b626e'; shp(null, () => { g.moveTo(-sw * .72, -T + 84); g.quadraticCurveTo(-sw * .3, -T + 118 + 8 * mus, -4, -T + 96); g.moveTo(sw * .72, -T + 84); g.quadraticCurveTo(sw * .3, -T + 118 + 8 * mus, 4, -T + 96); }, 5, c);
       if (mus > .5) shp(null, () => { g.moveTo(0, -T + 110); g.lineTo(0, -30); [-82, -52].forEach(v => { g.moveTo(-34, v); g.lineTo(34, v); }); }, 5, c); else shp(null, () => { g.arc(0, -40 + 8 * belly, 6, 0, PI); }, 6);
       if (belly > .5) shp(null, () => { g.moveTo(-wa + 6, -14); g.quadraticCurveTo(0, 14, wa - 6, -14); }, 5, c);
     } else if (belly > .5 && top !== 'singlet') shp(null, () => g.arc(0, -34, 6, 0, PI), 6);
+    if (hl.row) { g.fillStyle = `rgba(150,235,255,${hl.row})`; g.beginPath(); g.ellipse(-sw * .45, -T + 90, sw * .5, 74, .12, 0, 7); g.fill(); shp(null, () => g.ellipse(-sw * .45, -T + 90, sw * .5, 74, .12, 0, 7), 4, '#0c6bd6'); }
     if (hl.belakang) { g.fillStyle = hiC('belakang'); g.beginPath(); poly([[-sw, -T + 20], [sw, -T + 20], [40, -60], [0, -20], [-40, -60]]); g.fill(); shp(null, () => { g.moveTo(0, -T + 10); g.lineTo(0, 10); }, 5); }
     if (o.boltk && top === 'singlet') { shp('#fff', () => poly([[8, -110], [-16, -66], [-1, -66], [-9, -32], [17, -78], [2, -78], [8, -110]]), 3); }
     g.restore();

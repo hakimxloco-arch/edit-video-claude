@@ -53,7 +53,13 @@ def note(i):t=T(.45);f=(392,494,587,784)[i];return seq((0,bell(t,f,.35)*.55),(0,
 def press():return seq((0,step()*1.2),(.02,pop()),(.08,bell(T(.5),1568,.3)*.5))
 def levelup():return seq(*[(i*.07,sum(np.sin(2*np.pi*f*m*T(.3))/m for m in(1,3,5))*np.exp(-T(.3)/.12)*.35) for i,f in enumerate((392,523,659,784,1047,1319))])
 def fire():t=T(1.1);return (filt(noi(t),80,900)*1.3+filt(noi(t),1500,6000)*(rg.random(len(t))>.995)*6)*np.minimum(1,t/.06)*np.exp(-t/.45)
-F=dict(step=step,powerdown=powerdown,slide=slide,bell=bell3,cheer=cheer,clank=clank,tick=tick,note0=lambda:note(0),note1=lambda:note(1),note2=lambda:note(2),note3=lambda:note(3),press=press,levelup=levelup,fire=fire,whoosh=whoosh,thud=thud,pop=pop,boing=boing,ding=ding,tada=tada,crunch=crunch,alarm=alarm,cash=cash,sad=sad,rocket=rocket,space=space,riser=riser,sparkle=sparkle,fancy=fancy,buzzer=buzzer,scratch=scratch,cricket=cricket,smash=smash,bass=bass,snore=snore,
+def honk():t=T(.2);h=sum(np.sign(np.sin(2*np.pi*f*t)) for f in(420,530))*np.minimum(1,t/.01)*np.minimum(1,(.2-t)/.02)*.16;return seq((0,h),(.26,h))
+def flutter():return seq(*[(i*.05,filt(noi(T(.05)),900,5000)*np.hanning(len(T(.05)))*.7) for i in range(16)])
+def switch():t=T(.5);return seq((0,tick()*1.5),(0,filt(noi(t),60,300)*np.exp(-t/.12)*1.2))
+def up():t=T(.2);return swp(t,300,760)*np.hanning(len(t))*.7
+def down():t=T(.2);return swp(t,620,200)*np.hanning(len(t))*.7
+def puff():t=T(.7);return filt(noi(t),300,2500)*np.minimum(1,t/.03)*np.exp(-t/.18)
+F=dict(honk=honk,flutter=flutter,switch=switch,up=up,down=down,puff=puff,step=step,powerdown=powerdown,slide=slide,bell=bell3,cheer=cheer,clank=clank,tick=tick,note0=lambda:note(0),note1=lambda:note(1),note2=lambda:note(2),note3=lambda:note(3),press=press,levelup=levelup,fire=fire,whoosh=whoosh,thud=thud,pop=pop,boing=boing,ding=ding,tada=tada,crunch=crunch,alarm=alarm,cash=cash,sad=sad,rocket=rocket,space=space,riser=riser,sparkle=sparkle,fancy=fancy,buzzer=buzzer,scratch=scratch,cricket=cricket,smash=smash,bass=bass,snore=snore,
  zoom=lambda:whoosh(.6),fall=lambda:(lambda t:swp(t,1500,350)*np.minimum(1,t/.02)*.45)(T(.3)),inflate=lambda:(lambda t:swp(t,180,620)*np.minimum(1,t/.05)*np.minimum(1,(1.3-t)/.05)*(.6+.4*np.sin(2*np.pi*9*t))*.3)(T(1.3)),
  stretch=lambda:(lambda t:swp(t,260,540)*(.5+.5*np.sign(np.sin(2*np.pi*38*t)))*np.hanning(len(t))*.5)(T(.6)),flop=lambda:np.concatenate([thud()*.7]),glass=lambda:seq(*[(i*.02,bell(T(.3),2500+700*rg.random()*i,.1)*.25) for i in range(6)]))
 fxb=np.zeros(n)
