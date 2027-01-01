@@ -71,11 +71,13 @@ v=sosfilt(butter(2,85,'high',fs=SR,output='sos'),vo.astype(float));rms=np.sqrt(s
 v*=np.minimum(1,(rms/.12))**-.35*1.0;v/=np.abs(v).max()
 talk=sosfiltfilt(butter(1,4,fs=SR,output='sos'),(rms>.02).astype(float)).clip(0,1)
 mix=np.tanh(v*1.25)*.86+fxb*(.48-.26*talk)
-mu=next((f for f in(R+'/audio/music.'+x for x in('mp3','m4a','wav','mp4')) if os.path.exists(f)),None)
-if mu:
-    m=np.frombuffer(subprocess.run(['ffmpeg','-v','error','-stream_loop','-1','-i',mu,'-t',str(n/SR),'-ar',str(SR),'-ac','1','-f','f32le','-'],capture_output=True,check=True).stdout,np.float32).astype(float)
-    m=np.pad(m,(0,max(0,n-len(m))))[:n];vr=np.sqrt((v[talk>.5]**2).mean());m*=vr/max(1e-6,np.sqrt((m**2).mean()))
-    m*=10**((-13-8*talk)/20)   # ~21 dB under the voice while talking, 13 dB under in the gaps
-    m[-int(.8*SR):]*=np.linspace(1,0,int(.8*SR));mix+=m
+# music bed: the user's own song if audio/music.* exists, otherwise the original score (src/music.py)
+mu=next((f for f in(R+'/audio/music.'+x for x in('mp3','m4a','wav','mp4')) if os.path.exists(f)),R+'/build/music.wav')
+m=np.frombuffer(subprocess.run(['ffmpeg','-v','error','-stream_loop','-1','-i',mu,'-t',str(n/SR),'-ar',str(SR),'-ac','2','-f','f32le','-'],capture_output=True,check=True).stdout,np.float32).astype(float).reshape(-1,2)
+m=np.pad(m,((0,max(0,n-len(m))),(0,0)))[:n];vr=np.sqrt((v[talk>.5]**2).mean());m*=vr/max(1e-6,np.sqrt((m**2).mean()))
+m*=10**((-9-8*talk)/20)[:,None]   # music sits ~17 dB under the voice, lifts to 9 dB under in the gaps
+pres=sosfiltfilt(butter(1,[1200,4000],'band',fs=SR,output='sos'),m,axis=0);m-=pres*.45*talk[:,None]  # leave room for consonants
+m[-int(.8*SR):]*=np.linspace(1,0,int(.8*SR))[:,None];mix=mix[:,None]+m
+print('voice over music dB',20*np.log10(vr/np.sqrt((m[talk>.9]**2).mean())))
 mix*=.95/max(.95,np.abs(mix).max());wavfile.write(R+'/build/mix.wav',SR,mix.astype(np.float32));print('music:',mu)
 vr=np.sqrt((v[talk>.5]**2).mean())*1;fr=np.sqrt(((fxb*(.48-.26*talk))[talk>.5]**2).mean());print('voice over sfx dB',20*np.log10(vr/fr))
